@@ -22,14 +22,22 @@ const config = defineConfig({
         behavior: 'error',
         client: {
           // The framework already injects `files: ['**/*.server.*']` and the
-          // `@tanstack/{react,solid,vue}-start/server` specifiers by default. We
-          // intentionally do NOT add a `files: ['src/server/**']` directory rule:
-          // createServerFn modules live under src/server/** and MUST stay
-          // importable by client code (the compiler strips the handler and emits
-          // an RPC stub), but import-protection scans the source graph BEFORE that
-          // strip — a directory rule would false-positive on every server-function
-          // import. Isolation is enforced by the `.server.` suffix convention plus
-          // the specifiers below.
+          // `@tanstack/{react,solid,vue}-start/server` specifiers by default; the
+          // rules below are ADDED on top.
+          //
+          // We block the server module's INNER layers by directory but deliberately
+          // EXEMPT `api/` (the createServerFn boundary). createServerFn modules live
+          // under `src/server/**/api/` and MUST stay importable by client code (the
+          // compiler strips the handler + emits an RPC stub), and import-protection
+          // scans the source graph BEFORE that strip — so a broad `src/server/**`
+          // rule would false-positive on every server-function import. Blocking only
+          // application/infrastructure/domain keeps the RPC path open while stopping
+          // client code from reaching use-cases, repositories, or domain internals.
+          files: [
+            'src/server/**/application/**',
+            'src/server/**/infrastructure/**',
+            'src/server/**/domain/**',
+          ],
           specifiers: [
             // node-postgres driver
             'pg',
