@@ -1,7 +1,5 @@
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
-import { devtools } from '@tanstack/devtools-vite'
-
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 
 import viteReact, { reactCompilerPreset } from '@vitejs/plugin-react'
@@ -17,8 +15,7 @@ const config = defineConfig({
     },
   },
   plugins: [
-    devtools(),
-    nitro({ rollupConfig: { external: [/^@sentry\//] } }),
+    nitro(),
     tailwindcss(),
     tanstackStart({
       importProtection: {
@@ -28,7 +25,9 @@ const config = defineConfig({
             'drizzle-orm/node-postgres',
             'better-auth/adapters/drizzle',
           ],
+          files: ['src/server/**'],
         },
+        behavior: 'error'
       },
     }),
     viteReact(),
