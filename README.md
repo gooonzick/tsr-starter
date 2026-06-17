@@ -25,7 +25,7 @@ src/
   app/          # Root providers, global setup (QueryClient, Sentry, PostHog)
   pages/        # Page-level compositions — assemble widgets/features for a route
   widgets/      # Self-contained UI blocks (header, footer, sidebars)
-  features/     # User-facing interactions with server-function calls (auth forms, deals CRUD)
+  features/     # User-facing interactions with server-function calls (auth forms, todos CRUD)
   shared/       # Framework-agnostic utilities, UI primitives, config constants
   routes/       # Thin TanStack Router wiring — beforeLoad/loader → delegates to pages
 ```
@@ -52,7 +52,7 @@ src/server/shared/
   middleware/ # authMiddleware and other shared server middleware
 ```
 
-**Reference vertical:** `src/server/modules/deals` + `src/features/deals`. Copy this pair when adding a new domain.
+**Reference vertical:** `src/server/modules/todos` + `src/features/todos`. Copy this pair when adding a new domain.
 
 ## Conventions
 
@@ -64,7 +64,7 @@ src/server/shared/
 | `*.functions.ts` | `createServerFn` wrappers — the HTTP boundary. |
 | `*.ts` / `*.tsx` | Client-safe — zod schemas, derived types, UI. |
 
-Vite import protection blocks `pg`, `drizzle-orm/node-postgres`, and `better-auth/adapters/drizzle` from being bundled client-side.
+Vite import protection runs with `behavior: 'error'` and enforces three layers of isolation: (1) **blocked specifiers** — `pg`, `drizzle-orm/**`, `better-auth`, `better-auth/adapters/**`, and `better-auth/tanstack-start` are banned from the client bundle, along with Node built-ins `node:fs`, `node:path`, and `node:crypto`; client-safe re-exports such as `better-auth/react` are not blocked; (2) **inner server directories** — `src/server/**/application/**`, `src/server/**/infrastructure/**`, and `src/server/**/domain/**` are blocked from the client; the `api/` layer is deliberately exempt so `*.functions.ts` files (which use `createServerFn`) remain client-importable — the compiler strips the handler and emits an RPC stub, but import-protection scans source before that transformation, so blocking `api/` would false-positive on every server-function import; (3) **`.server.` suffix** — any `*.server.*` file is blocked from the client (framework default).
 
 ### Server function rules
 
@@ -75,10 +75,16 @@ Vite import protection blocks `pg`, `drizzle-orm/node-postgres`, and `better-aut
 
 ### Types
 
-- Single source of truth: zod schema in `api/*.schemas.ts`.
+- Single source of truth: zod schema in `src/shared/contracts/<domain>/<domain>.schemas.ts`, imported via `@/shared/contracts/<domain>`.
 - Derive types with `z.infer<typeof MySchema>` — never duplicate type definitions.
 - Always use `import type` for type-only imports.
 - Path alias: `@/*` → `src/*`.
+
+### Contracts (shared client/server layer)
+
+Zod schemas live in `src/shared/contracts/<domain>/` — outside both `src/features/` and `src/server/` — so they are importable as runtime values by both the client (TanStack Query hooks) and the server (`serverFn .validator(...)`) without crossing the server/client boundary.
+
+Example: `src/shared/contracts/todos/todos.schemas.ts` (with an `index.ts` barrel), imported via `@/shared/contracts/todos`.
 
 ### Secrets
 
@@ -167,30 +173,33 @@ pnpm generate-routes  # Regenerate TanStack Router route tree
 src/
   app/providers/              # QueryClient, Sentry, PostHog wrappers
   routes/                     # TanStack Router files (auto-generated + hand-written)
-  pages/{home,deals}/         # Page compositions
+  pages/todos/                # Page compositions
   widgets/{header,footer}/    # Layout blocks
-  features/{auth,deals,theme}/# Feature slices
-  shared/{config,lib,ui}/     # Shared utilities and primitives
+  features/{auth,theme,todos}/# Feature slices
+  shared/
+    contracts/todos/          # Shared zod contracts (client + server)
+    {config,lib,ui}/          # Shared utilities and primitives
   server/
-    modules/deals/            # Reference domain vertical
+    modules/todos/            # Reference domain vertical
       domain/
       application/
       infrastructure/
-      api/
+      api/                    # todos.functions.ts (createServerFn handlers)
     shared/{auth,db,middleware}/
 drizzle/                      # SQL migration files (commit these)
 ```
 
 ## Adding a New Domain
 
-1. Copy `src/server/modules/deals/` → `src/server/modules/<your-domain>/`.
-2. Copy `src/features/deals/` → `src/features/<your-domain>/`.
-3. Add your tables to `src/server/shared/db/schema.ts`.
-4. Run `pnpm db:generate && pnpm db:migrate`.
-5. Add a route file in `src/routes/` that renders your new page component.
+1. Create `src/shared/contracts/<your-domain>/` with `<domain>.schemas.ts` + `index.ts` (the shared zod contract).
+2. Copy `src/server/modules/todos/` → `src/server/modules/<your-domain>/`.
+3. Copy `src/features/todos/` → `src/features/<your-domain>/`.
+4. Add your tables to `src/server/shared/db/schema.ts`.
+5. Run `pnpm db:generate && pnpm db:migrate`.
+6. Add a route file in `src/routes/` that renders your new page component.
 
 ## Notes
 
-- **Demo files**: `src/routes/demo/` can be deleted once you no longer need the examples.
+- **Demo stripped**: the repo has been trimmed to the `todos` vertical. `src/routes/demo/` no longer exists; `src/server/modules/todos/` and `src/features/todos/` are the sole reference implementation.
 - **shadcn components**: `pnpm dlx shadcn@latest add button`
 - **Nitro deploy**: the build output in `.output/` is a self-contained Node server. See [Nitro deploy docs](https://v3.nitro.build/deploy) for platform-specific presets (Vercel, Fly.io, Cloudflare, etc.).
