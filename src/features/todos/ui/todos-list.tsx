@@ -22,18 +22,20 @@ export function TodosList({ status, search }: TodosListProps) {
   const toggleTodo = useToggleTodo()
   const deleteTodo = useDeleteTodo()
   const sentinelRef = useRef<HTMLDivElement | null>(null)
+  const isFetchingRef = useRef(isFetchingNextPage)
+  useEffect(() => { isFetchingRef.current = isFetchingNextPage })
 
   useEffect(() => {
     const el = sentinelRef.current
     if (!el || !hasNextPage) return
     const observer = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting && !isFetchingNextPage) {
+      if (entries[0].isIntersecting && !isFetchingRef.current) {
         void fetchNextPage()
       }
     })
     observer.observe(el)
     return () => observer.disconnect()
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+  }, [hasNextPage, fetchNextPage])
 
   if (isPending) {
     return <p className="text-sm text-[var(--sea-ink-soft)]">Loading todos…</p>
