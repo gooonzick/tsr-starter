@@ -39,7 +39,7 @@ src/
   pages/      FSD pages: composition only
   widgets/    FSD widgets
   features/   FSD features: user scenarios. `api/` segment calls serverFns.
-  entities/   FSD entities: types DERIVED from server zod schemas
+  entities/   FSD entities: types DERIVED from server zod schemas (not present in this template)
   shared/     FSD shared: ui-kit, lib, config
 
   server/                         Backend — vertical slices per bounded context
@@ -71,15 +71,38 @@ Trust **build-time** violations (definitive — checked after tree-shaking). Tre
 **dev-mode** violations with suspicion — they can be false positives because
 tree-shaking may be incomplete in dev.
 
-Also forbid server-only npm packages on the client via
-`importProtection.client.specifiers` in `vite.config.ts` (e.g. `postgres`,
-`drizzle-orm/postgres-js`, the better-auth drizzle adapter).
+Import Protection also enforces a 3-layer boundary in `vite.config.ts`
+(`behavior: 'error'`):
+
+- **Blocked specifiers** (server-only npm packages):
+  `pg`, `drizzle-orm/**`, `better-auth`, `better-auth/adapters/**`,
+  `better-auth/tanstack-start`, `node:fs`, `node:path`, `node:crypto`.
+  Note: client-safe entrypoints like `better-auth/react` are NOT blocked.
+
+- **Blocked inner-layer directory globs**:
+  `src/server/**/application/**`, `src/server/**/infrastructure/**`,
+  `src/server/**/domain/**`. The `api/` layer is intentionally EXEMPT so
+  `*.functions.ts` (createServerFn) files stay client-importable. The compiler
+  strips the handler body into an RPC stub, but import-protection scans source
+  before that strip — blocking `api/` would false-positive on every
+  server-function import.
+
+- **`.server.` suffix** (framework default): any `*.server.*` file is
+  automatically blocked from the client bundle.
+
+Key architectural rule: **server functions MUST live under `api/`** — it is the
+only client-reachable server layer. Use-cases, repositories, and domain logic
+stay in the blocked inner layers and are never imported by client code directly.
 
 ## The single source of truth for types
 
-Define each contract ONCE as a zod schema in `api/<x>.schemas.ts` (no suffix, so
-it is client-safe). Derive every type from it with `z.infer`. Never hand-write a
-duplicate interface on the client.
+Define each contract ONCE as a zod schema in
+`src/shared/contracts/<domain>/<entity>.schemas.ts`, imported via
+`@/shared/contracts/<domain>`. This location is intentionally **neutral**: it is
+not under `src/server/` (which would block client imports) and not under
+`src/features/` (which would block server imports) — so both sides can import
+the schema as a runtime value. Derive every type from it with `z.infer`. Never
+hand-write a duplicate interface on the client.
 
 When the client needs only a type from server-adjacent code, use `import type` so
 nothing from the server graph is pulled into the runtime bundle. Never re-export
@@ -87,6 +110,10 @@ a `.server` module and a client-safe schema from the same FSD `index.ts` barrel 
 that is the classic way to accidentally drag server code into the client graph.
 
 ## Recipe: adding a server-side capability
+
+> The reference vertical in this repo is **`todos`**
+> (`src/server/modules/todos`, `src/features/todos`,
+> `src/shared/contracts/todos`). Examples below use `deals` for illustration.
 
 Build inside-out. Each step names the file to create.
 
@@ -113,7 +140,9 @@ Build inside-out. Each step names the file to create.
    implement the port with Drizzle. `.server.ts` suffix. Map DB rows to domain
    types at this boundary (e.g. Postgres `numeric` → `number`).
 
-5. **Schema** (`api/<entity>.schemas.ts`) — the zod contract. Client-safe.
+5. **Schema** (`src/shared/contracts/<domain>/<entity>.schemas.ts`) — the zod
+   contract. Neutral location, importable by both server and client. Import via
+   `@/shared/contracts/<domain>`.
 
 6. **Adapter** (`api/<entity>.functions.ts`) — the thin controller. Attach auth
    middleware, validate input, build deps from context, call the use case. NO
@@ -122,7 +151,7 @@ Build inside-out. Each step names the file to create.
    ```ts
    export const createDeal = createServerFn({ method: 'POST' })
      .middleware([authMiddleware])      // the security boundary
-     .inputValidator(createDealSchema)  // validation at the edge
+     .validator(createDealSchema)       // validation at the edge
      .handler(async ({ data, context }) => {
        const repo = makeDealRepository(context.db)
        return makeCreateDeal({ repo, actor: context.user })(data)
@@ -194,7 +223,7 @@ fake repository.
 1. New server logic sits in `domain`/`application`, not in the serverFn handler.
 2. Every secret/DB/auth touch is in a `*.server.ts` file.
 3. Each authenticated serverFn has `authMiddleware`; each input has
-   `.inputValidator(<zodSchema>)`.
+   `.validator(<zodSchema>)`.
 4. Client types derive from the zod contract via `z.infer`; type-only imports use
    `import type`.
 5. The project builds — `vite build` surfaces definitive import-protection
