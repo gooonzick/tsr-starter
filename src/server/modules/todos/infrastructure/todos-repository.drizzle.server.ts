@@ -1,27 +1,83 @@
-import { eq, desc, and, not } from 'drizzle-orm'
+import { eq, desc, and, not, ilike, or, lt } from 'drizzle-orm'
+import type { SQL } from 'drizzle-orm'
 import type { DB } from '@/server/shared/db/index.server'
 import { todos } from './todos.table'
-import type { TodosRepository } from '../application/ports/todos-repository.port'
+import type {
+  ListTodosPage,
+  ListTodosQuery,
+  TodosRepository,
+} from '../application/ports/todos-repository.port'
 import type { Todo, NewTodo } from '../domain/todo'
+
+// Cursor = base64url of `${createdAtEpochMs}|${id}`. Opaque to the client.
+// Exported so the encode/decode logic is unit-testable without a DB.
+export function encodeCursor(todo: Todo): string {
+  return Buffer.from(`${todo.createdAt.getTime()}|${todo.id}`).toString('base64url')
+}
+
+export function decodeCursor(cursor: string): { createdAt: Date; id: string } | null {
+  try {
+    const decoded = Buffer.from(cursor, 'base64url').toString('utf8')
+    const sep = decoded.indexOf('|')
+    if (sep === -1) return null
+    const ms = Number(decoded.slice(0, sep))
+    const id = decoded.slice(sep + 1)
+    if (!Number.isFinite(ms) || id.length === 0) return null
+    return { createdAt: new Date(ms), id }
+  } catch {
+    return null
+  }
+}
 
 // `.server.ts` => denied in the client bundle by import protection.
 // This is the concrete adapter that implements the repository port using Drizzle.
 export function makeTodosRepository(db: DB): TodosRepository {
   return {
-    async list(ownerId: string): Promise<Todo[]> {
+    async list(query: ListTodosQuery): Promise<ListTodosPage> {
+      const conditions: Array<SQL | undefined> = [eq(todos.ownerId, query.ownerId)]
+
+      if (query.status === 'active') conditions.push(eq(todos.completed, false))
+      if (query.status === 'completed') conditions.push(eq(todos.completed, true))
+
+      const term = query.search.trim()
+      if (term.length > 0) {
+        // ilike => case-insensitive; escape LIKE wildcards in user input.
+        const escaped = term.replace(/[\\%_]/g, (c) => `\\${c}`)
+        conditions.push(ilike(todos.title, `%${escaped}%`))
+      }
+
+      if (query.cursor) {
+        const decoded = decodeCursor(query.cursor)
+        // Invalid cursor => ignore it (return from the start) rather than throw.
+        if (decoded) {
+          // Keyset: rows strictly "after" the cursor in (createdAt desc, id desc) order.
+          conditions.push(
+            or(
+              lt(todos.createdAt, decoded.createdAt),
+              and(eq(todos.createdAt, decoded.createdAt), lt(todos.id, decoded.id)),
+            ),
+          )
+        }
+      }
+
       const rows = await db
         .select()
         .from(todos)
-        .where(eq(todos.ownerId, ownerId))
-        .orderBy(desc(todos.createdAt))
-      return rows.map(toDomain)
+        .where(and(...conditions.filter(Boolean)))
+        .orderBy(desc(todos.createdAt), desc(todos.id))
+        .limit(query.limit + 1) // +1 to detect another page
+
+      const hasMore = rows.length > query.limit
+      const pageRows = hasMore ? rows.slice(0, query.limit) : rows
+      const items = pageRows.map(toDomain)
+      const nextCursor =
+        hasMore && items.length > 0 ? encodeCursor(items[items.length - 1]) : null
+
+      return { items, nextCursor }
     },
 
     async create(input: NewTodo): Promise<Todo> {
-      const [row] = await db
-        .insert(todos)
-        .values(input)
-        .returning()
+      const [row] = await db.insert(todos).values(input).returning()
       return toDomain(row)
     },
 
