@@ -3,8 +3,7 @@
 export { TodosList } from './ui/todos-list'
 export { CreateTodoForm } from './ui/create-todo-form'
 export {
-  todosQueryOptions,
-  useTodos,
+  useInfiniteTodos,
   useCreateTodo,
   useToggleTodo,
   useDeleteTodo,
