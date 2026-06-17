@@ -1,6 +1,11 @@
-import { CreateTodoForm, TodosList } from '@/features/todos'
+import { useState } from 'react'
+import { CreateTodoForm, TodosFilters, TodosList } from '@/features/todos'
+import type { TodoStatus } from '@/shared/contracts/todos'
 
 export default function TodosPage() {
+  const [status, setStatus] = useState<TodoStatus>('all')
+  const [search, setSearch] = useState('')
+
   return (
     <main className="page-wrap px-4 py-12">
       <section className="island-shell rounded-2xl p-6 sm:p-8">
@@ -13,11 +18,20 @@ export default function TodosPage() {
           serverFn (auth + validation) → TanStack Query → this page.
         </p>
 
-        <div className="mb-8">
+        <div className="mb-6">
           <CreateTodoForm />
         </div>
 
-        <TodosList />
+        <div className="mb-6">
+          <TodosFilters
+            status={status}
+            search={search}
+            onStatusChange={setStatus}
+            onSearchChange={setSearch}
+          />
+        </div>
+
+        <TodosList status={status} search={search} />
       </section>
     </main>
   )
