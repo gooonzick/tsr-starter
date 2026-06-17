@@ -1,6 +1,4 @@
 import { CreateTodoForm, TodosList } from '@/features/todos'
-import {assertTodoIsValid} from '@/server/modules/todos/domain/todo'
-import type {Todo} from '@/server/modules/todos/domain/todo';
 
 export default function TodosPage() {
   return (
