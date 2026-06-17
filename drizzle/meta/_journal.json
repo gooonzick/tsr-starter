@@ -15,6 +15,13 @@
       "when": 1781553443899,
       "tag": "0001_tough_rattler",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1781702499938,
+      "tag": "0002_sleepy_thanos",
+      "breakpoints": true
     }
   ]
 }
