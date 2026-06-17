@@ -1,0 +1,201 @@
+---
+name: tanstack-fsd-architecture
+description: >-
+  Enforces this project's full-stack architecture when writing or editing ANY
+  code in this TanStack Start codebase: Feature-Sliced Design on the client and a
+  lightweight functional clean architecture on the server, exposed through
+  TanStack Start server functions, with Better Auth, Drizzle + Postgres, and
+  TanStack Query. Use this skill whenever adding or modifying a feature, server
+  function, route, database table, repository, auth flow, or any client/server
+  module — even for small changes like a single endpoint, hook, or component —
+  so that server/client boundaries, file-naming conventions, layer dependencies,
+  and the single-source-of-truth type model stay correct. If a task touches code
+  in `src/`, consult this skill first.
+---
+
+# TanStack Start + FSD + light clean architecture
+
+This codebase pairs Feature-Sliced Design on the client with a thin, functional
+clean architecture on the server, glued together by TanStack Start server
+functions. Follow the rules below for every code change. They exist to keep one
+guarantee intact: **server-only code never reaches the client, and business
+logic never leaks into the delivery layer.**
+
+## The one principle everything else serves
+
+Every `createServerFn` is a **public, directly-callable HTTP RPC endpoint**. A
+route's `beforeLoad` guard protects the page experience, but anyone can POST to
+the server function directly. Therefore: **authorization and input validation
+live inside the server function (middleware + validator), never only in a
+route.** When in doubt about where a check belongs, it belongs in the server
+function.
+
+## Layer map (where code goes)
+
+```
+src/
+  app/        FSD app layer: providers (QueryProvider), global wiring
+  routes/     TanStack file routing — THIN. Wire a route to a page, nothing more.
+  pages/      FSD pages: composition only
+  widgets/    FSD widgets
+  features/   FSD features: user scenarios. `api/` segment calls serverFns.
+  entities/   FSD entities: types DERIVED from server zod schemas
+  shared/     FSD shared: ui-kit, lib, config
+
+  server/                         Backend — vertical slices per bounded context
+    shared/                       Cross-cutting: db, auth, middleware
+    modules/<context>/
+      domain/                     Pure rules + types. No framework, DB, or zod.
+      application/                Use cases (factories) + ports (interfaces)
+        ports/
+      infrastructure/             Adapters (Drizzle repos). Implement ports.
+      api/                        Delivery: zod schemas + serverFn adapters
+```
+
+Dependency direction is inward only: `api → application → domain`, and
+`infrastructure → application` (implements its ports). Domain depends on nothing.
+The `api` layer is the ONLY place that knows about TanStack Start.
+
+## File-suffix conventions — these are enforced, not stylistic
+
+Import Protection (a Vite plugin, on by default) denies cross-boundary imports by
+file name. Name files correctly and the build catches leaks for you.
+
+- `*.server.ts` — server-only. Denied in the client bundle. Use for: the Drizzle
+  client, the `betterAuth` instance, repositories, anything touching secrets/DB.
+- `*.functions.ts` — `createServerFn` wrappers. Safe to import anywhere; on the
+  client the handler body compiles to an RPC stub.
+- `*.ts` (no suffix) — client-safe: zod schemas, types, constants.
+
+Trust **build-time** violations (definitive — checked after tree-shaking). Treat
+**dev-mode** violations with suspicion — they can be false positives because
+tree-shaking may be incomplete in dev.
+
+Also forbid server-only npm packages on the client via
+`importProtection.client.specifiers` in `vite.config.ts` (e.g. `postgres`,
+`drizzle-orm/postgres-js`, the better-auth drizzle adapter).
+
+## The single source of truth for types
+
+Define each contract ONCE as a zod schema in `api/<x>.schemas.ts` (no suffix, so
+it is client-safe). Derive every type from it with `z.infer`. Never hand-write a
+duplicate interface on the client.
+
+When the client needs only a type from server-adjacent code, use `import type` so
+nothing from the server graph is pulled into the runtime bundle. Never re-export
+a `.server` module and a client-safe schema from the same FSD `index.ts` barrel —
+that is the classic way to accidentally drag server code into the client graph.
+
+## Recipe: adding a server-side capability
+
+Build inside-out. Each step names the file to create.
+
+1. **Domain** (`domain/<entity>.ts`) — pure types and invariants. No imports from
+   frameworks, DB, or zod. Business rules (e.g. "price must be positive") live
+   here as plain functions.
+
+2. **Port** (`application/ports/<entity>-repository.port.ts`) — an interface the
+   use case depends on. The application layer must not import Drizzle.
+
+3. **Use case** (`application/<verb>-<entity>.usecase.ts`) — a factory that takes
+   its dependencies and returns the operation. No DI container; just a function.
+
+   ```ts
+   export const makeCreateDeal =
+     ({ repo, actor }: { repo: DealRepository; actor: { id: string } }) =>
+     async (input: Input): Promise<Deal> => {
+       assertDealIsValid({ ...input, ownerId: actor.id })
+       return repo.save({ ...input, ownerId: actor.id })
+     }
+   ```
+
+4. **Infrastructure** (`infrastructure/<entity>.repository.drizzle.server.ts`) —
+   implement the port with Drizzle. `.server.ts` suffix. Map DB rows to domain
+   types at this boundary (e.g. Postgres `numeric` → `number`).
+
+5. **Schema** (`api/<entity>.schemas.ts`) — the zod contract. Client-safe.
+
+6. **Adapter** (`api/<entity>.functions.ts`) — the thin controller. Attach auth
+   middleware, validate input, build deps from context, call the use case. NO
+   business logic here.
+
+   ```ts
+   export const createDeal = createServerFn({ method: 'POST' })
+     .middleware([authMiddleware])      // the security boundary
+     .inputValidator(createDealSchema)  // validation at the edge
+     .handler(async ({ data, context }) => {
+       const repo = makeDealRepository(context.db)
+       return makeCreateDeal({ repo, actor: context.user })(data)
+     })
+   ```
+
+The `authMiddleware` injects `{ db, user }` into `context` after verifying the
+session. Use cases receive `db`/`user` as arguments — they never reach for them
+globally. This keeps domain and application layers trivially unit-testable with a
+fake repository.
+
+## Recipe: consuming it on the client (FSD)
+
+- Put the call in a **feature's `api/` segment**, wrapped in a TanStack Query
+  hook. The serverFn is the contract; types flow across the network for free.
+
+  ```ts
+  export function useCreateDeal() {
+    const qc = useQueryClient()
+    return useMutation({
+      mutationFn: (data: CreateDealInput) => createDeal({ data }),
+      onSuccess: () => qc.invalidateQueries({ queryKey: ['deals'] }),
+    })
+  }
+  ```
+
+- Entities derive their types from the zod schema; do not redefine them.
+- Keep `routes/` thin — a route wires to a page, it does not hold logic.
+- Async server state belongs in TanStack Query, not ad-hoc `useEffect` fetching.
+
+## Auth (Better Auth) specifics
+
+- The `betterAuth` instance lives in `server/shared/auth/auth.server.ts`
+  (server-only), configured with `drizzleAdapter(db, { provider: 'pg', schema })`
+  and `tanstackStartCookies()` as the **last** plugin.
+- The handler is mounted as a server route at `src/routes/api/auth/$.ts`
+  (`GET`/`POST` → `auth.handler(request)`).
+- On the client, use the `authClient` (`createAuthClient` from
+  `better-auth/react`) — not `auth.api` directly — so cookies are handled.
+- Guard pages in a `_protected` pathless layout via `beforeLoad` + the
+  `getSession` serverFn, but remember: that guards the page, not the data. The
+  real guard is `authMiddleware` inside each serverFn.
+
+## Database (Drizzle + Postgres) specifics
+
+- One Drizzle client in `server/shared/db/index.server.ts`.
+- `schema.ts` re-exports the GENERATED `auth-schema.ts` and defines app tables
+  beside it. Never edit `auth-schema.ts` by hand.
+- Schema/migration flow: `@better-auth/cli generate` → `drizzle-kit generate` →
+  `drizzle-kit migrate`. On the very first generate, temporarily drop `schema`
+  from the drizzle adapter (chicken-and-egg), then add it back.
+
+## Anti-patterns — reject these in review
+
+- Business logic inside a `createServerFn` handler (it belongs in a use case).
+- A use case importing Drizzle or `process.env` (it depends on ports + injected
+  deps only).
+- Reading `process.env` at module scope. It can be inlined into the client bundle
+  AND is `undefined` on edge runtimes where env is injected per-request. Wrap
+  secret reads in `createServerOnlyFn(() => process.env.X)`.
+- Treating a route `loader` as server-only — loaders are **isomorphic** and run
+  on both server and client. Call a serverFn from the loader instead.
+- Relying on `beforeLoad` as the only authorization for data.
+- Hand-written client types that duplicate a zod schema.
+- A barrel `index.ts` that re-exports both `.server` code and client-safe schemas.
+
+## Before finishing any change, verify
+
+1. New server logic sits in `domain`/`application`, not in the serverFn handler.
+2. Every secret/DB/auth touch is in a `*.server.ts` file.
+3. Each authenticated serverFn has `authMiddleware`; each input has
+   `.inputValidator(<zodSchema>)`.
+4. Client types derive from the zod contract via `z.infer`; type-only imports use
+   `import type`.
+5. The project builds — `vite build` surfaces definitive import-protection
+   violations.
