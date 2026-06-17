@@ -5,7 +5,7 @@ import { makeCreateTodo } from '../application/use-cases/create-todo.use-case'
 import { makeListTodos } from '../application/use-cases/list-todos.use-case'
 import { makeToggleCompleteTodo } from '../application/use-cases/toggle-complete-todo.use-case'
 import { makeDeleteTodo } from '../application/use-cases/delete-todo.use-case'
-import { createTodoInput, toggleTodoInput, deleteTodoInput } from '@/shared/contracts/todos'
+import { createTodoInput, toggleTodoInput, deleteTodoInput, listTodosInput } from '@/shared/contracts/todos'
 
 // The serverFn is the delivery layer (a controller). It is THIN: enforce auth
 // (via middleware) -> validate input -> build deps from the middleware context
@@ -17,9 +17,10 @@ import { createTodoInput, toggleTodoInput, deleteTodoInput } from '@/shared/cont
 
 export const listTodos = createServerFn({ method: 'GET' })
   .middleware([authMiddleware])
-  .handler(async ({ context }) => {
+  .validator(listTodosInput)
+  .handler(async ({ data, context }) => {
     const repo = makeTodosRepository(context.db)
-    return makeListTodos({ repo, actor: context.user })()
+    return makeListTodos({ repo, actor: context.user })(data)
   })
 
 export const createTodo = createServerFn({ method: 'POST' })
