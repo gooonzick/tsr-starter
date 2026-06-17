@@ -1,6 +1,6 @@
 import { useTodos, useToggleTodo, useDeleteTodo } from '../api/todos.queries'
 import { Button } from '@/shared/ui/button'
-import type { Todo } from '@/server/modules/todos/api/todos.schemas'
+import type { Todo } from '@/shared/contracts/todos'
 
 export function TodosList() {
   const { data, isPending, isError, error } = useTodos()

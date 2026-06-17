@@ -15,7 +15,7 @@ import type {
   CreateTodoInput,
   DeleteTodoInput,
   ToggleTodoInput,
-} from '@/server/modules/todos/api/todos.schemas'
+} from '@/shared/contracts/todos'
 
 const todosKey = ['todos'] as const
 
