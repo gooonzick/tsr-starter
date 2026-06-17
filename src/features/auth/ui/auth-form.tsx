@@ -24,16 +24,21 @@ export function AuthForm() {
     e.preventDefault()
     setError(null)
     setPending(true)
-    const result =
-      mode === 'signin'
-        ? await signIn.email({ email, password })
-        : await signUp.email({ email, password, name })
-    setPending(false)
-    if (result.error) {
-      setError(result.error.message ?? 'Something went wrong')
-      return
+    try {
+      const result =
+        mode === 'signin'
+          ? await signIn.email({ email, password })
+          : await signUp.email({ email, password, name })
+      if (result.error) {
+        setError(result.error.message ?? 'Something went wrong')
+        return
+      }
+      await navigate({ to: safeRedirectTarget(redirect) })
+    } catch {
+      setError('Something went wrong')
+    } finally {
+      setPending(false)
     }
-    await navigate({ to: safeRedirectTarget(redirect) })
   }
 
   return (
