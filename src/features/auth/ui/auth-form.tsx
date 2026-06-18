@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { signIn, signUp } from '@/shared/api/auth-client'
@@ -8,6 +9,9 @@ import { signInInput, signUpInput } from '@/shared/contracts/auth'
 
 type Mode = 'signin' | 'signup'
 
+// name is present in the form but unconstrained in sign-in mode
+const signInFormSchema = signInInput.extend({ name: z.string() })
+
 export function AuthForm() {
   const [mode, setMode] = useState<Mode>('signin')
   const [serverError, setServerError] = useState<string | null>(null)
@@ -17,7 +21,7 @@ export function AuthForm() {
 
   const form = useAppForm({
     defaultValues: { name: '', email: '', password: '' },
-    validators: { onSubmit: mode === 'signup' ? signUpInput : signInInput },
+    validators: { onSubmit: mode === 'signup' ? signUpInput : signInFormSchema },
     onSubmit: async ({ value }) => {
       setServerError(null)
       try {
