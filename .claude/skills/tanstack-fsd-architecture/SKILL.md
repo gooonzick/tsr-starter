@@ -182,6 +182,39 @@ fake repository.
 - Keep `routes/` thin — a route wires to a page, it does not hold logic.
 - Async server state belongs in TanStack Query, not ad-hoc `useEffect` fetching.
 
+## Forms (TanStack Form)
+
+Build every form with the shared factory in `src/shared/ui/form/` — TanStack
+Form v1's `createFormHook` pattern, exposed as `useAppForm`/`withForm` plus the
+bound field/form components (`TextField`, `SubmitButton`). Never hand-roll form
+state with raw `useState`.
+
+```tsx
+const form = useAppForm({
+  defaultValues: { title: '' },
+  validators: { onSubmit: createTodoInput },   // reuse the zod contract
+  onSubmit: async ({ value, formApi }) => { /* ... */ },
+})
+// <form.AppField name="title">{(field) => <field.TextField label="Title" />}</form.AppField>
+// <form.AppForm><form.SubmitButton>Add</form.SubmitButton></form.AppForm>
+```
+
+Validate against the shared zod contracts in `src/shared/contracts/<domain>/` —
+at the form level (`validators: { onSubmit: schema }`) or per field
+(`validators: { onBlur: schema.shape.field }`). zod 4 implements Standard Schema,
+so contracts pass directly as validators with no adapter.
+
+There are **two contract-reuse modes**:
+
+- **Client-only validation (auth).** Better Auth owns the auth HTTP endpoint, so
+  the form calls the Better Auth client (`signIn.email` / `signUp.email`), not a
+  `createServerFn`. The `auth` contract is therefore client-side validation only —
+  no server function's `.validator(...)` consumes it; server-side enforcement
+  lives inside Better Auth.
+- **Shared client + server validation (todos).** `createTodoInput` is reused BOTH
+  in the form AND in the todos server function's `.validator(...)`. This is the
+  canonical full-stack single-source-of-truth case.
+
 ## Auth (Better Auth) specifics
 
 - The `betterAuth` instance lives in `server/shared/auth/auth.server.ts`
@@ -217,6 +250,7 @@ fake repository.
 - Relying on `beforeLoad` as the only authorization for data.
 - Hand-written client types that duplicate a zod schema.
 - A barrel `index.ts` that re-exports both `.server` code and client-safe schemas.
+- Hand-rolling form state with raw `useState` instead of the shared `useAppForm` factory.
 
 ## Before finishing any change, verify
 

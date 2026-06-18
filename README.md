@@ -86,6 +86,12 @@ Zod schemas live in `src/shared/contracts/<domain>/` — outside both `src/featu
 
 Example: `src/shared/contracts/todos/todos.schemas.ts` (with an `index.ts` barrel), imported via `@/shared/contracts/todos`.
 
+### Forms
+
+Build forms with the shared `useAppForm` factory in `src/shared/ui/form/` (TanStack Form v1's `createFormHook` pattern) — never hand-roll form state with raw `useState`. Compose fields with the bound components: `<form.AppField name="...">{(field) => <field.TextField .../>}</form.AppField>` for inputs and `<form.AppForm><form.SubmitButton>…</form.SubmitButton></form.AppForm>` for submit. Validate against the shared zod contracts in `src/shared/contracts/<domain>/` — at the form level (`validators: { onSubmit: schema }`) or per field (`validators: { onBlur: schema.shape.field }`).
+
+Two contract-reuse modes coexist: the **auth** contract (`src/shared/contracts/auth/`) is **client-side validation only** — the form calls the Better Auth client (`signIn.email` / `signUp.email`), not a `createServerFn`, so there is no server `.validator(...)` consuming it. The **todos** contract is reused both in the form AND in the todos server function's `.validator(...)` — the canonical full-stack single-source-of-truth case.
+
 ### Secrets
 
 Read secrets via `createServerOnlyFn`, never via `process.env` at module top level (client bundle safety).
@@ -177,7 +183,8 @@ src/
   widgets/{header,footer}/    # Layout blocks
   features/{auth,theme,todos}/# Feature slices
   shared/
-    contracts/todos/          # Shared zod contracts (client + server)
+    contracts/{auth,todos}/   # Shared zod contracts (todos: client+server; auth: client-only)
+    ui/form/                  # Shared TanStack Form factory (useAppForm)
     {config,lib,ui}/          # Shared utilities and primitives
   server/
     modules/todos/            # Reference domain vertical
