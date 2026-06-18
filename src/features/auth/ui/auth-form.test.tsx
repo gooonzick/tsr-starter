@@ -68,6 +68,17 @@ describe('AuthForm', () => {
     })
   })
 
+  it('zod password validator fires (not HTML5): valid email + short password shows error', async () => {
+    const user = userEvent.setup()
+    render(<AuthForm />)
+    await user.type(screen.getByLabelText('Email'), 'user@example.com')
+    await user.type(screen.getByLabelText('Password'), 'short')
+    await user.tab()
+    expect(await screen.findByText('Password must be at least 8 characters')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(signInEmail).not.toHaveBeenCalled()
+  })
+
   it('surfaces a server error and does not navigate', async () => {
     signInEmail.mockResolvedValueOnce({ error: { message: 'Bad creds' } })
     const user = userEvent.setup()
