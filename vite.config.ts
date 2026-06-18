@@ -62,6 +62,33 @@ const config = defineConfig({
     viteReact(),
     babel({ presets: [reactCompilerPreset()] }),
   ],
+  test: {
+    globals: true,
+    projects: [
+      {
+        resolve: {
+          alias: { '@': resolve(import.meta.dirname, 'src') },
+        },
+        test: {
+          name: 'client',
+          environment: 'jsdom',
+          setupFiles: ['./vitest.setup.ts'],
+          include: ['src/**/*.test.{ts,tsx}'],
+          exclude: ['src/server/**'],
+        },
+      },
+      {
+        resolve: {
+          alias: { '@': resolve(import.meta.dirname, 'src') },
+        },
+        test: {
+          name: 'server',
+          environment: 'node',
+          include: ['src/server/**/*.test.{ts,tsx}'],
+        },
+      },
+    ],
+  },
 })
 
 export default config
