@@ -1,40 +1,35 @@
-import { useState } from 'react'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { Label } from '@/shared/ui/label'
+import { useAppForm } from '@/shared/ui/form'
+import { createTodoInput } from '@/shared/contracts/todos'
 import { useCreateTodo } from '../api/todos.queries'
 
 export function CreateTodoForm() {
-  const [title, setTitle] = useState('')
   const createTodo = useCreateTodo()
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    createTodo.mutate(
-      { title },
-      { onSuccess: () => setTitle('') },
-    )
-  }
+  const form = useAppForm({
+    defaultValues: { title: '' },
+    validators: { onSubmit: createTodoInput },
+    onSubmit: async ({ value, formApi }) => {
+      await createTodo.mutateAsync(value)
+      formApi.reset()
+    },
+  })
 
   return (
     <form
-      onSubmit={handleSubmit}
+      onSubmit={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        form.handleSubmit()
+      }}
       className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"
     >
-      <div className="grid gap-1.5">
-        <Label htmlFor="todo-title">Title</Label>
-        <Input
-          id="todo-title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Buy milk"
-          required
-        />
-      </div>
+      <form.AppField name="title">
+        {(field) => <field.TextField label="Title" placeholder="Buy milk" />}
+      </form.AppField>
 
-      <Button type="submit" disabled={createTodo.isPending}>
-        {createTodo.isPending ? 'Adding…' : 'Add todo'}
-      </Button>
+      <form.AppForm>
+        <form.SubmitButton>Add todo</form.SubmitButton>
+      </form.AppForm>
 
       {createTodo.isError ? (
         <p className="text-sm text-destructive sm:col-span-full">
