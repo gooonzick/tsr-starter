@@ -3,46 +3,53 @@ import { useNavigate } from '@tanstack/react-router'
 import { signIn, signUp } from '@/shared/api/auth-client'
 import { Route as LoginRoute } from '@/routes/login'
 import { safeRedirectTarget } from '@/shared/lib/redirect'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { Label } from '@/shared/ui/label'
+import { useAppForm } from '@/shared/ui/form'
+import { signUpInput } from '@/shared/contracts/auth'
 
 type Mode = 'signin' | 'signup'
 
 export function AuthForm() {
   const [mode, setMode] = useState<Mode>('signin')
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const [serverError, setServerError] = useState<string | null>(null)
 
   const navigate = useNavigate()
   const { redirect } = LoginRoute.useSearch()
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    setError(null)
-    setPending(true)
-    try {
-      const result =
-        mode === 'signin'
-          ? await signIn.email({ email, password })
-          : await signUp.email({ email, password, name })
-      if (result.error) {
-        setError(result.error.message ?? 'Something went wrong')
-        return
+  const form = useAppForm({
+    defaultValues: { name: '', email: '', password: '' },
+    onSubmit: async ({ value }) => {
+      setServerError(null)
+      try {
+        const result =
+          mode === 'signin'
+            ? await signIn.email({ email: value.email, password: value.password })
+            : await signUp.email({
+                email: value.email,
+                password: value.password,
+                name: value.name,
+              })
+        // Better Auth returns `{ error }` rather than throwing on auth failures.
+        if (result.error) {
+          setServerError(result.error.message ?? 'Something went wrong')
+          return
+        }
+        await navigate({ to: safeRedirectTarget(redirect) })
+      } catch {
+        // Defensive: cover the case where the client DOES throw (network etc.).
+        setServerError('Something went wrong')
       }
-      await navigate({ to: safeRedirectTarget(redirect) })
-    } catch {
-      setError('Something went wrong')
-    } finally {
-      setPending(false)
-    }
-  }
+    },
+  })
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-4">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        form.handleSubmit()
+      }}
+      className="grid gap-4"
+    >
       <div className="grid gap-1">
         <h1 className="text-lg font-semibold text-foreground">
           {mode === 'signin' ? 'Sign in' : 'Create account'}
@@ -55,51 +62,32 @@ export function AuthForm() {
       </div>
 
       {mode === 'signup' && (
-        <div className="grid gap-1.5">
-          <Label htmlFor="auth-name">Name</Label>
-          <Input
-            id="auth-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
-        </div>
+        <form.AppField name="name" validators={{ onBlur: signUpInput.shape.name }}>
+          {(field) => <field.TextField label="Name" />}
+        </form.AppField>
       )}
 
-      <div className="grid gap-1.5">
-        <Label htmlFor="auth-email">Email</Label>
-        <Input
-          id="auth-email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-      </div>
+      <form.AppField name="email" validators={{ onBlur: signUpInput.shape.email }}>
+        {(field) => <field.TextField label="Email" type="email" />}
+      </form.AppField>
 
-      <div className="grid gap-1.5">
-        <Label htmlFor="auth-password">Password</Label>
-        <Input
-          id="auth-password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          minLength={8}
-        />
-      </div>
+      <form.AppField name="password" validators={{ onBlur: signUpInput.shape.password }}>
+        {(field) => <field.TextField label="Password" type="password" />}
+      </form.AppField>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {serverError && <p className="text-sm text-destructive">{serverError}</p>}
 
-      <Button type="submit" disabled={pending}>
-        {pending ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
-      </Button>
+      <form.AppForm>
+        <form.SubmitButton>
+          {mode === 'signin' ? 'Sign in' : 'Create account'}
+        </form.SubmitButton>
+      </form.AppForm>
 
       <button
         type="button"
         onClick={() => {
           setMode((m) => (m === 'signin' ? 'signup' : 'signin'))
-          setError(null)
+          setServerError(null)
         }}
         className="text-sm text-muted-foreground underline-offset-4 hover:underline"
       >
