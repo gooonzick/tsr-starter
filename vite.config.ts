@@ -1,5 +1,5 @@
 import { resolve } from 'node:path'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 
 import viteReact, { reactCompilerPreset } from '@vitejs/plugin-react'

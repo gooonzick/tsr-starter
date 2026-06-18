@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { CreateTodoForm } from './create-todo-form'
 
 const mutateAsync = vi.fn().mockResolvedValue(undefined)
 let hookState = {
@@ -13,8 +14,6 @@ let hookState = {
 vi.mock('@/features/todos/api/todos.queries', () => ({
   useCreateTodo: () => hookState,
 }))
-
-import { CreateTodoForm } from './create-todo-form'
 
 beforeEach(() => {
   mutateAsync.mockClear()

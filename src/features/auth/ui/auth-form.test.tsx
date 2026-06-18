@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { AuthForm } from './auth-form'
 
 const { signInEmail, signUpEmail, navigate } = vi.hoisted(() => ({
   signInEmail: vi.fn().mockResolvedValue({ error: null }),
@@ -19,8 +20,6 @@ vi.mock('@tanstack/react-router', () => ({
 vi.mock('@/routes/login', () => ({
   Route: { useSearch: () => ({ redirect: undefined }) },
 }))
-
-import { AuthForm } from './auth-form'
 
 beforeEach(() => {
   signInEmail.mockClear().mockResolvedValue({ error: null })
