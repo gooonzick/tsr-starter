@@ -4,7 +4,7 @@ import { signIn, signUp } from '@/shared/api/auth-client'
 import { Route as LoginRoute } from '@/routes/login'
 import { safeRedirectTarget } from '@/shared/lib/redirect'
 import { useAppForm } from '@/shared/ui/form'
-import { signUpInput } from '@/shared/contracts/auth'
+import { signInInput, signUpInput } from '@/shared/contracts/auth'
 
 type Mode = 'signin' | 'signup'
 
@@ -17,6 +17,7 @@ export function AuthForm() {
 
   const form = useAppForm({
     defaultValues: { name: '', email: '', password: '' },
+    validators: { onSubmit: mode === 'signup' ? signUpInput : signInInput },
     onSubmit: async ({ value }) => {
       setServerError(null)
       try {
@@ -62,16 +63,16 @@ export function AuthForm() {
       </div>
 
       {mode === 'signup' && (
-        <form.AppField name="name" validators={{ onBlur: signUpInput.shape.name }}>
+        <form.AppField name="name">
           {(field) => <field.TextField label="Name" />}
         </form.AppField>
       )}
 
-      <form.AppField name="email" validators={{ onBlur: signUpInput.shape.email }}>
+      <form.AppField name="email">
         {(field) => <field.TextField label="Email" type="email" />}
       </form.AppField>
 
-      <form.AppField name="password" validators={{ onBlur: signUpInput.shape.password }}>
+      <form.AppField name="password">
         {(field) => <field.TextField label="Password" type="password" />}
       </form.AppField>
 

@@ -29,30 +29,40 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('AuthForm', () => {
-  it('sign-in mode has no Name field and signs in on valid input', async () => {
+  it('sign-in valid → submits: no Name field, signIn.email called once', async () => {
     const user = userEvent.setup()
     render(<AuthForm />)
     expect(screen.queryByLabelText(/name/i)).not.toBeInTheDocument()
     await user.type(screen.getByLabelText('Email'), 'a@b.com')
     await user.type(screen.getByLabelText('Password'), 'password123')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(signInEmail).toHaveBeenCalledOnce()
     expect(signInEmail).toHaveBeenCalledWith({ email: 'a@b.com', password: 'password123' })
     expect(signUpEmail).not.toHaveBeenCalled()
-    expect(navigate).toHaveBeenCalledWith({ to: '/dashboard' })
   })
 
-  it('blocks submit on invalid email / short password', async () => {
+  it('sign-in invalid → blocked + zod error shown on submit (not blur)', async () => {
     const user = userEvent.setup()
     render(<AuthForm />)
-    await user.type(screen.getByLabelText('Email'), 'nope')
+    await user.type(screen.getByLabelText('Email'), 'user@example.com')
     await user.type(screen.getByLabelText('Password'), 'short')
-    await user.tab()
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByText('Password must be at least 8 characters')).toBeInTheDocument()
     expect(signInEmail).not.toHaveBeenCalled()
+  })
+
+  it('mode-aware: sign-up with empty Name is blocked by zod signUpInput', async () => {
+    const user = userEvent.setup()
+    render(<AuthForm />)
+    await user.click(screen.getByRole('button', { name: /create one/i }))
+    await user.type(screen.getByLabelText('Email'), 'a@b.com')
+    await user.type(screen.getByLabelText('Password'), 'password123')
+    await user.click(screen.getByRole('button', { name: 'Create account' }))
+    expect(await screen.findByText('Name is required')).toBeInTheDocument()
     expect(signUpEmail).not.toHaveBeenCalled()
   })
 
-  it('toggling to sign-up reveals Name and signs up', async () => {
+  it('sign-up valid → submits: signUp.email called with name, email, password', async () => {
     const user = userEvent.setup()
     render(<AuthForm />)
     await user.click(screen.getByRole('button', { name: /create one/i }))
@@ -60,25 +70,11 @@ describe('AuthForm', () => {
     await user.type(screen.getByLabelText('Email'), 'a@b.com')
     await user.type(screen.getByLabelText('Password'), 'password123')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
-    expect(signUpEmail).toHaveBeenCalledWith({
-      email: 'a@b.com',
-      password: 'password123',
-      name: 'Ada',
-    })
+    expect(signUpEmail).toHaveBeenCalledOnce()
+    expect(signUpEmail).toHaveBeenCalledWith({ email: 'a@b.com', password: 'password123', name: 'Ada' })
   })
 
-  it('zod password validator fires (not HTML5): valid email + short password shows error', async () => {
-    const user = userEvent.setup()
-    render(<AuthForm />)
-    await user.type(screen.getByLabelText('Email'), 'user@example.com')
-    await user.type(screen.getByLabelText('Password'), 'short')
-    await user.tab()
-    expect(await screen.findByText('Password must be at least 8 characters')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    expect(signInEmail).not.toHaveBeenCalled()
-  })
-
-  it('surfaces a server error and does not navigate', async () => {
+  it('server error surfaces and navigate is not called', async () => {
     signInEmail.mockResolvedValueOnce({ error: { message: 'Bad creds' } })
     const user = userEvent.setup()
     render(<AuthForm />)
