@@ -167,6 +167,7 @@ pnpm db:pull          # Pull schema from existing database
 pnpm db:studio        # Open Drizzle Studio
 
 pnpm test             # Vitest
+pnpm typecheck        # TypeScript type-check (tsc --noEmit)
 pnpm lint             # ESLint
 pnpm format           # Prettier + ESLint fix
 pnpm check            # Prettier check (CI)
