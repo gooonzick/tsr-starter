@@ -15,6 +15,15 @@ export default [
     },
   },
   {
-    ignores: ['eslint.config.js', 'prettier.config.js'],
+    ignores: [
+      'eslint.config.js',
+      'prettier.config.js',
+      'dist/**',
+      'dist-ssr/**',
+      '.nitro/**',
+      '.tanstack/**',
+      '.output/**',
+      '.vinxi/**',
+    ],
   },
 ]
