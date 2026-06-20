@@ -14,7 +14,7 @@ function Tabs({ value, onValueChange, options, className }: TabsProps) {
       <TabsPrimitive.List
         data-slot="tabs-list"
         className={cn(
-          'inline-flex h-9 items-center gap-1 rounded-md bg-muted p-1 text-muted-foreground',
+          'inline-flex h-9 items-center gap-1 rounded border border-[var(--line)] bg-[var(--surface)] p-1 text-[var(--text-dim)]',
           className,
         )}
       >
@@ -24,8 +24,8 @@ function Tabs({ value, onValueChange, options, className }: TabsProps) {
             value={opt.value}
             data-slot="tabs-trigger"
             className={cn(
-              'inline-flex h-7 items-center justify-center rounded-sm px-3 text-sm font-medium transition-all',
-              'data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm',
+              'inline-flex h-7 items-center justify-center rounded-sm px-3 text-sm font-medium transition-all cursor-pointer',
+              'data-[state=active]:bg-[var(--surface-2)] data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b data-[state=active]:border-[var(--brand)]',
               'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
             )}
           >

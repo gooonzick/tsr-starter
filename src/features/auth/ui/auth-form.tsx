@@ -5,6 +5,7 @@ import { signIn, signUp } from '@/shared/api/auth-client'
 import { Route as LoginRoute } from '@/routes/login'
 import { safeRedirectTarget } from '@/shared/lib/redirect'
 import { useAppForm } from '@/shared/ui/form'
+import { Tabs } from '@/shared/ui/tabs'
 import { signInInput, signUpInput } from '@/shared/contracts/auth'
 
 type Mode = 'signin' | 'signup'
@@ -35,13 +36,15 @@ export function AuthForm() {
               })
         // Better Auth returns `{ error }` rather than throwing on auth failures.
         if (result.error) {
-          setServerError(result.error.message ?? 'Something went wrong')
+          setServerError(
+            result.error.message ?? 'Could not authenticate. Check your details and try again.',
+          )
           return
         }
         await navigate({ to: safeRedirectTarget(redirect) })
       } catch {
         // Defensive: cover the case where the client DOES throw (network etc.).
-        setServerError('Something went wrong')
+        setServerError('Could not reach the server. Try again.')
       }
     },
   })
@@ -53,18 +56,32 @@ export function AuthForm() {
         e.stopPropagation()
         form.handleSubmit()
       }}
-      className="grid gap-4"
+      className="grid gap-5"
     >
-      <div className="grid gap-1">
-        <h1 className="text-lg font-semibold text-foreground">
+      <div className="grid gap-1.5">
+        <span className="mono-eyebrow">// authenticate</span>
+        <h1 className="display-title text-2xl text-[var(--text)]">
           {mode === 'signin' ? 'Sign in' : 'Create account'}
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-[var(--text-dim)]">
           {mode === 'signin'
             ? 'Welcome back. Enter your credentials.'
             : 'Get started with a new account.'}
         </p>
       </div>
+
+      <Tabs
+        className="w-full"
+        value={mode}
+        onValueChange={(v) => {
+          setMode(v as Mode)
+          setServerError(null)
+        }}
+        options={[
+          { value: 'signin', label: 'Sign in' },
+          { value: 'signup', label: 'Sign up' },
+        ]}
+      />
 
       {mode === 'signup' && (
         <form.AppField name="name">
@@ -80,26 +97,15 @@ export function AuthForm() {
         {(field) => <field.TextField label="Password" type="password" />}
       </form.AppField>
 
-      {serverError && <p className="text-sm text-destructive">{serverError}</p>}
+      {serverError && (
+        <p className="text-sm text-[var(--destructive)]">{serverError}</p>
+      )}
 
       <form.AppForm>
         <form.SubmitButton>
           {mode === 'signin' ? 'Sign in' : 'Create account'}
         </form.SubmitButton>
       </form.AppForm>
-
-      <button
-        type="button"
-        onClick={() => {
-          setMode((m) => (m === 'signin' ? 'signup' : 'signin'))
-          setServerError(null)
-        }}
-        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-      >
-        {mode === 'signin'
-          ? "Don't have an account? Create one"
-          : 'Already have an account? Sign in'}
-      </button>
     </form>
   )
 }

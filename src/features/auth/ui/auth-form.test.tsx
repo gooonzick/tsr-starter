@@ -63,7 +63,7 @@ describe('AuthForm', () => {
   it('mode-aware: sign-up with empty Name is blocked by zod signUpInput', async () => {
     const user = userEvent.setup()
     render(<AuthForm />)
-    await user.click(screen.getByRole('button', { name: /create one/i }))
+    await user.click(screen.getByRole('tab', { name: /sign up/i }))
     await user.type(screen.getByLabelText('Email'), 'a@b.com')
     await user.type(screen.getByLabelText('Password'), 'password123')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
@@ -74,8 +74,8 @@ describe('AuthForm', () => {
   it('sign-up valid → submits: signUp.email called with name, email, password', async () => {
     const user = userEvent.setup()
     render(<AuthForm />)
-    await user.click(screen.getByRole('button', { name: /create one/i }))
-    await user.type(screen.getByLabelText('Name'), 'Ada')
+    await user.click(screen.getByRole('tab', { name: /sign up/i }))
+    await user.type(await screen.findByLabelText('Name'), 'Ada')
     await user.type(screen.getByLabelText('Email'), 'a@b.com')
     await user.type(screen.getByLabelText('Password'), 'password123')
     await user.click(screen.getByRole('button', { name: 'Create account' }))

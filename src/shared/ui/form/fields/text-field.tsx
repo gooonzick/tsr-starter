@@ -23,7 +23,7 @@ export function TextField({ label, type = 'text', placeholder }: TextFieldProps)
 
   return (
     <div className="grid gap-1.5">
-      <Label htmlFor={field.name}>{label}</Label>
+      <Label htmlFor={field.name} className="mono-eyebrow">{label}</Label>
       <Input
         id={field.name}
         name={field.name}

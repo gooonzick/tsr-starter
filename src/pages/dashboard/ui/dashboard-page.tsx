@@ -4,34 +4,60 @@ import { Card } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
 
 const HIGHLIGHTS = [
-  { title: 'Auth & sessions', body: 'Better Auth email/password with SSR-safe cookies and a server-side guard.' },
-  { title: 'Clean-architecture server', body: 'Each context is a vertical slice: domain, application, infrastructure, delivery.' },
-  { title: 'Type-safe server functions', body: 'createServerFn + zod contracts give end-to-end types with no codegen.' },
-  { title: 'Theming', body: 'Design-token CSS vars drive a CVA-based UI kit in light and dark.' },
+  {
+    category: 'auth',
+    title: 'Auth & sessions',
+    body: 'Better Auth email/password with SSR-safe cookies and a server-side guard.',
+  },
+  {
+    category: 'server',
+    title: 'Clean-architecture server',
+    body: 'Each context is a vertical slice: domain, application, infrastructure, delivery.',
+  },
+  {
+    category: 'types',
+    title: 'Type-safe server functions',
+    body: 'createServerFn + zod contracts give end-to-end types with no codegen.',
+  },
+  {
+    category: 'ui',
+    title: 'Theming',
+    body: 'Design-token CSS vars drive a CVA-based UI kit in light and dark.',
+  },
 ]
 
 export default function DashboardPage() {
   const { user } = AuthedRoute.useRouteContext()
   return (
     <main className="page-wrap px-4 py-12">
-      <section className="island-shell rounded-2xl p-6 sm:p-8">
-        <p className="island-kicker mb-2">Dashboard</p>
-        <h1 className="display-title mb-3 text-3xl font-bold text-[var(--sea-ink)] sm:text-4xl">
+      <section>
+        <p className="mono-eyebrow mb-2">// dashboard</p>
+        <h1 className="display-title text-3xl text-[var(--text)] sm:text-4xl">
           Welcome back, {user.name}
         </h1>
-        <p className="m-0 mb-6 max-w-2xl text-sm text-[var(--sea-ink-soft)]">
+        <p className="mt-3 max-w-2xl text-sm text-[var(--text-dim)]">
           This is your authenticated home. Explore the reference todos vertical below.
         </p>
-        <Button asChild>
-          <Link to="/todos">Open todos</Link>
-        </Button>
+        <div className="mt-6">
+          <Button asChild>
+            <Link to="/todos">Open todos</Link>
+          </Button>
+        </div>
       </section>
 
-      <section className="mt-8 grid gap-4 sm:grid-cols-2">
+      <hr className="my-8 border-t border-[var(--line)]" />
+
+      <section className="grid gap-px overflow-hidden rounded border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2">
         {HIGHLIGHTS.map((h) => (
-          <Card key={h.title} className="p-5">
-            <h3 className="mb-1 text-sm font-semibold text-foreground">{h.title}</h3>
-            <p className="m-0 text-sm text-muted-foreground">{h.body}</p>
+          <Card
+            key={h.title}
+            className="rounded-none border-0 bg-[var(--surface)] p-5"
+          >
+            <p className="mono-eyebrow mb-2">{h.category}</p>
+            <h3 className="display-title mb-1 text-base text-[var(--text)]">
+              {h.title}
+            </h3>
+            <p className="m-0 text-sm text-[var(--text-dim)]">{h.body}</p>
           </Card>
         ))}
       </section>
