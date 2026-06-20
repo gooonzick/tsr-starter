@@ -1,0 +1,8 @@
+
+export const {{camelCase name}} = createServerFn({ method: '{{#if (eq type "query")}}GET{{else}}POST{{/if}}' })
+  .middleware([authMiddleware])
+  .validator({{camelCase entity}}Contract.{{camelCase name}}Input)
+  .handler(async ({ data, context }) => {
+    const repo = make{{pascalCase entity}}Repository(context.db)
+    return make{{pascalCase name}}({ repo, actor: context.user })(data)
+  })

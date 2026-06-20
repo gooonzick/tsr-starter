@@ -1,0 +1,17 @@
+import { z } from 'zod'
+
+// No `.server`/`.functions` suffix => client-safe. Single source of truth for
+// the {{kebabCase context}} contract. Client features derive their types from here via
+// `z.infer` — no duplicated interfaces across client and server.
+
+export const {{camelCase entity}}Schema = z.object({
+  id: z.string(),
+  ownerId: z.string(),
+  // TODO: define the {{pascalCase entity}} shape (the fields this entity exposes to the client).
+  name: z.string(),
+  createdAt: z.date(),
+})
+
+export type {{pascalCase entity}} = z.infer<typeof {{camelCase entity}}Schema>
+
+// plop:schemas

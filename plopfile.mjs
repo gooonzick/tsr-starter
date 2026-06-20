@@ -1,5 +1,6 @@
 // @ts-check
 import { setFeatureGenerator } from './plop-templates/feature/generator.mjs'
+import { setServerFnGenerator } from './plop-templates/server-fn/generator.mjs'
 
 /**
  * Generator registry. Each generator is registered by its own task (6-9),
@@ -8,4 +9,5 @@ import { setFeatureGenerator } from './plop-templates/feature/generator.mjs'
  */
 export default function (plop) {
   setFeatureGenerator(plop)
+  setServerFnGenerator(plop)
 }

@@ -1,0 +1,9 @@
+import * as rq from '@tanstack/react-query'
+import * as {{camelCase context}}Fns from '@/server/modules/{{kebabCase context}}/api/{{kebabCase context}}.functions'
+// Types only — `import type` keeps the server graph out of the client bundle.
+import type * as {{camelCase context}}Contract from '@/shared/contracts/{{kebabCase context}}/{{kebabCase entity}}.schemas'
+
+// Root key for the whole {{kebabCase context}} family; filter params extend it.
+const {{camelCase context}}Key = ['{{kebabCase context}}'] as const
+
+// plop:hooks

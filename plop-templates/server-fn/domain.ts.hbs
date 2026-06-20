@@ -1,0 +1,27 @@
+// Pure domain. No framework, no DB, no zod. Just rules + types.
+//
+// Innermost layer: dependencies point inward. Other layers import from
+// `domain`; `domain` imports from nobody.
+
+export interface {{pascalCase entity}} {
+  id: string
+  ownerId: string
+  // TODO: define the {{pascalCase entity}} fields.
+  name: string
+  createdAt: Date
+}
+
+export interface New{{pascalCase entity}} {
+  ownerId: string
+  // TODO: define the fields required to create a {{pascalCase entity}}.
+  name: string
+}
+
+export class Invalid{{pascalCase entity}}Error extends Error {}
+
+// A tiny invariant to show where business rules live.
+export function assert{{pascalCase entity}}IsValid({{camelCase entity}}: New{{pascalCase entity}}): void {
+  if ({{camelCase entity}}.name.trim().length === 0) {
+    throw new Invalid{{pascalCase entity}}Error('name is required')
+  }
+}

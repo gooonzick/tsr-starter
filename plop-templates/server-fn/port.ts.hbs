@@ -1,0 +1,13 @@
+import type { {{pascalCase entity}}, New{{pascalCase entity}} } from '../../domain/{{kebabCase entity}}'
+
+// Query options for listing; ownership is bound here, never trusted from client input.
+export interface List{{pascalCase entity}}sQuery {
+  ownerId: string
+}
+
+// The application layer depends on this abstraction, not on Drizzle.
+// Infrastructure implements it; use-cases consume it via dependency injection.
+export interface {{pascalCase entity}}Repository {
+  list: (query: List{{pascalCase entity}}sQuery) => Promise<{{pascalCase entity}}[]>
+  create: (input: New{{pascalCase entity}}) => Promise<{{pascalCase entity}}>
+}

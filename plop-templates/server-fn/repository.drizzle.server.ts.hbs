@@ -1,0 +1,32 @@
+import type { DB } from '@/server/shared/db/index.server'
+import type {
+  List{{pascalCase entity}}sQuery,
+  {{pascalCase entity}}Repository,
+} from '../application/ports/{{kebabCase entity}}.repository'
+import type { {{pascalCase entity}}, New{{pascalCase entity}} } from '../domain/{{kebabCase entity}}'
+
+// `.server.ts` => denied in the client bundle by import protection.
+// This is the concrete adapter that implements the repository port using Drizzle.
+//
+// TODO: define a Drizzle table for `{{kebabCase entity}}` under this `infrastructure/`
+// directory, re-export it from `src/server/shared/db/schema.ts`, then replace the
+// stub bodies below with real queries (see the `todos` module for the pattern).
+export function make{{pascalCase entity}}Repository(_db: DB): {{pascalCase entity}}Repository {
+  return {
+    async list(query: List{{pascalCase entity}}sQuery): Promise<{{pascalCase entity}}[]> {
+      // TODO: query rows scoped to `query.ownerId`.
+      void query
+      return []
+    },
+
+    async create(input: New{{pascalCase entity}}): Promise<{{pascalCase entity}}> {
+      // TODO: insert the row and return the persisted record.
+      return {
+        id: crypto.randomUUID(),
+        ownerId: input.ownerId,
+        name: input.name,
+        createdAt: new Date(),
+      }
+    },
+  }
+}

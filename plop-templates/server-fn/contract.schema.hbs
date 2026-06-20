@@ -1,0 +1,6 @@
+
+// TODO: define the input shape for the `{{camelCase name}}` operation.
+export const {{camelCase name}}Input = z.object({
+  name: z.string().min(1),
+})
+export type {{pascalCase name}}Input = z.infer<typeof {{camelCase name}}Input>

@@ -1,0 +1,10 @@
+
+export function use{{pascalCase name}}() {
+  const qc = rq.useQueryClient()
+  return rq.useMutation({
+    mutationFn: (data: {{camelCase context}}Contract.{{pascalCase name}}Input) =>
+      {{camelCase context}}Fns.{{camelCase name}}({ data }),
+    // Invalidate the entire {{kebabCase context}} family.
+    onSuccess: () => qc.invalidateQueries({ queryKey: {{camelCase context}}Key }),
+  })
+}

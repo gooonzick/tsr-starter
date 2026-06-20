@@ -1,0 +1,7 @@
+
+export function use{{pascalCase name}}(data: {{camelCase context}}Contract.{{pascalCase name}}Input) {
+  return rq.useQuery({
+    queryKey: [...{{camelCase context}}Key, '{{camelCase name}}', data] as const,
+    queryFn: () => {{camelCase context}}Fns.{{camelCase name}}({ data }),
+  })
+}

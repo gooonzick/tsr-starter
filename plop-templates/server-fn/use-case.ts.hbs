@@ -1,0 +1,42 @@
+{{#if (eq type "query")}}import type { {{pascalCase entity}} } from '../../domain/{{kebabCase entity}}'
+import type { {{pascalCase entity}}Repository } from '../ports/{{kebabCase entity}}.repository'
+
+interface Deps {
+  repo: {{pascalCase entity}}Repository
+  actor: { id: string }
+}
+
+// TODO: shape the input this query needs (mirror the contract's `{{camelCase name}}Input`).
+interface Input {
+  name: string
+}
+
+// Ownership is bound to the authenticated actor; never trusted from input.
+export const make{{pascalCase name}} =
+  ({ repo, actor }: Deps) =>
+  async (_input: Input): Promise<{{pascalCase entity}}[]> => {
+    return repo.list({ ownerId: actor.id })
+  }
+{{else}}import type { {{pascalCase entity}} } from '../../domain/{{kebabCase entity}}'
+import { assert{{pascalCase entity}}IsValid } from '../../domain/{{kebabCase entity}}'
+import type { {{pascalCase entity}}Repository } from '../ports/{{kebabCase entity}}.repository'
+
+interface Deps {
+  repo: {{pascalCase entity}}Repository
+  actor: { id: string }
+}
+
+// TODO: shape the input this mutation needs (mirror the contract's `{{camelCase name}}Input`).
+interface Input {
+  name: string
+}
+
+// Ownership is assigned from the authenticated actor — never trusted from input.
+export const make{{pascalCase name}} =
+  ({ repo, actor }: Deps) =>
+  async (input: Input): Promise<{{pascalCase entity}}> => {
+    const new{{pascalCase entity}} = { ...input, ownerId: actor.id }
+    assert{{pascalCase entity}}IsValid(new{{pascalCase entity}})
+    return repo.create(new{{pascalCase entity}})
+  }
+{{/if}}
