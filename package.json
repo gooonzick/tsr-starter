@@ -19,7 +19,8 @@
     "db:pull": "drizzle-kit pull",
     "db:studio": "drizzle-kit studio",
     "auth:generate": "dotenv -e .env.local -- pnpm dlx @better-auth/cli@latest generate --config ./src/server/shared/auth/auth.server.ts --output ./src/server/shared/db/auth-schema.ts -y",
-    "start": "node .output/server/index.mjs"
+    "start": "node .output/server/index.mjs",
+    "gen": "plop --plopfile plopfile.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",
@@ -64,6 +65,7 @@
     "dotenv": "^17.3.1",
     "eslint": "^9.20.0",
     "jsdom": "^28.1.0",
+    "plop": "^4.0.5",
     "prettier": "^3.8.1",
     "shadcn": "^4.11.0",
     "tsx": "^4.21.0",
