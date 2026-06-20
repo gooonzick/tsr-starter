@@ -1,0 +1,9 @@
+import { pgTable, text, timestamp } from 'drizzle-orm/pg-core'
+
+export const {{camelCase name}} = pgTable('{{kebabCase name}}', {
+  id: text('id')
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  // TODO: add columns
+})

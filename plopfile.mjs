@@ -2,6 +2,7 @@
 import { setFeatureGenerator } from './plop-templates/feature/generator.mjs'
 import { setServerFnGenerator } from './plop-templates/server-fn/generator.mjs'
 import { setRouteGenerator } from './plop-templates/route/generator.mjs'
+import { setTableGenerator } from './plop-templates/table/generator.mjs'
 
 /**
  * Generator registry. Each generator is registered by its own task (6-9),
@@ -12,4 +13,5 @@ export default function (plop) {
   setFeatureGenerator(plop)
   setServerFnGenerator(plop)
   setRouteGenerator(plop)
+  setTableGenerator(plop)
 }
