@@ -1,6 +1,7 @@
 import { resolve } from 'node:path'
 import { defineConfig } from 'vitest/config'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import { serverOnlySpecifiers, serverInnerLayerGlobs } from './config/architecture-boundaries.mjs'
 
 import viteReact, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
@@ -33,29 +34,8 @@ const config = defineConfig({
           // rule would false-positive on every server-function import. Blocking only
           // application/infrastructure/domain keeps the RPC path open while stopping
           // client code from reaching use-cases, repositories, or domain internals.
-          files: [
-            'src/server/**/application/**',
-            'src/server/**/infrastructure/**',
-            'src/server/**/domain/**',
-          ],
-          specifiers: [
-            // node-postgres driver
-            'pg',
-            // drizzle server adapters / node bindings (glob covers all subpaths:
-            // node-postgres, pg-core, etc.). Core type-only imports are skipped by
-            // import-protection, so this is safe.
-            'drizzle-orm/**',
-            // better-auth server factory + all server adapters and the SSR-cookie
-            // integration. `better-auth/react` and `better-auth/client` are NOT
-            // matched by these patterns and remain client-importable.
-            'better-auth',
-            'better-auth/adapters/**',
-            'better-auth/tanstack-start',
-            // node builtins used only on the server (defense in depth)
-            'node:fs',
-            'node:path',
-            'node:crypto',
-          ],
+          files: serverInnerLayerGlobs,
+          specifiers: serverOnlySpecifiers,
         },
       },
     }),
