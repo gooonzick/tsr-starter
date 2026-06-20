@@ -3,3 +3,5 @@ allowBuilds:
   core-js: true
   esbuild: true
   unrs-resolver: true
+minimumReleaseAgeExclude:
+  - nitro-nightly@3.0.1-20260619-111502-ca57c6e5
