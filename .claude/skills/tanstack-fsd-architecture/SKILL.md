@@ -71,8 +71,7 @@ Trust **build-time** violations (definitive — checked after tree-shaking). Tre
 **dev-mode** violations with suspicion — they can be false positives because
 tree-shaking may be incomplete in dev.
 
-Import Protection also enforces a 3-layer boundary in `vite.config.ts`
-(`behavior: 'error'`):
+Import-protection rules are defined once in `config/architecture-boundaries.mjs` and consumed by both `vite.config.ts` (build-time) and `eslint.config.js` (lint-time), so a violation fails `pnpm lint` as well as the build. The 3-layer boundary is enforced with `behavior: 'error'`:
 
 - **Blocked specifiers** (server-only npm packages):
   `pg`, `drizzle-orm/**`, `better-auth`, `better-auth/adapters/**`,
@@ -109,7 +108,20 @@ nothing from the server graph is pulled into the runtime bundle. Never re-export
 a `.server` module and a client-safe schema from the same FSD `index.ts` barrel —
 that is the classic way to accidentally drag server code into the client graph.
 
+## Tooling & Scaffolding
+
+Scaffold with generators instead of hand-creating files — they mirror the `todos` reference vertical exactly:
+
+- `pnpm gen feature --name <kebab>` — FSD client slice.
+- `pnpm gen server-fn --context <ctx> --entity <entity> --name <op> --type <query|mutation>` — **this is the inside-out recipe below, automated.**
+- `pnpm gen route --path <path> --authed <bool>` — file-based route (+ page).
+- `pnpm gen table --context <ctx> --name <table>` — Drizzle table + schema registration.
+
+`todos` is the canonical structure these generators produce. After any change, run `pnpm verify` (eslint + typecheck + test).
+
 ## Recipe: adding a server-side capability
+
+> _Automated by `pnpm gen server-fn` — run it first, then fill in the logic below._
 
 > The reference vertical in this repo is **`todos`**
 > (`src/server/modules/todos`, `src/features/todos`,
