@@ -56,7 +56,7 @@ src/server/shared/
 
 ## Conventions
 
-### File suffixes (Vite import protection enforced)
+### File suffixes (enforced by Vite + ESLint)
 
 | Suffix | Rule |
 |---|---|
@@ -64,7 +64,7 @@ src/server/shared/
 | `*.functions.ts` | `createServerFn` wrappers — the HTTP boundary. |
 | `*.ts` / `*.tsx` | Client-safe — zod schemas, derived types, UI. |
 
-Vite import protection runs with `behavior: 'error'` and enforces three layers of isolation: (1) **blocked specifiers** — `pg`, `drizzle-orm/**`, `better-auth`, `better-auth/adapters/**`, and `better-auth/tanstack-start` are banned from the client bundle, along with Node built-ins `node:fs`, `node:path`, and `node:crypto`; client-safe re-exports such as `better-auth/react` are not blocked; (2) **inner server directories** — `src/server/**/application/**`, `src/server/**/infrastructure/**`, and `src/server/**/domain/**` are blocked from the client; the `api/` layer is deliberately exempt so `*.functions.ts` files (which use `createServerFn`) remain client-importable — the compiler strips the handler and emits an RPC stub, but import-protection scans source before that transformation, so blocking `api/` would false-positive on every server-function import; (3) **`.server.` suffix** — any `*.server.*` file is blocked from the client (framework default).
+Vite import protection runs with `behavior: 'error'` and enforces three layers of isolation: (1) **blocked specifiers** — `pg`, `drizzle-orm/**`, `better-auth`, `better-auth/adapters/**`, and `better-auth/tanstack-start` are banned from the client bundle, along with Node built-ins `node:fs`, `node:path`, and `node:crypto`; client-safe re-exports such as `better-auth/react` are not blocked; (2) **inner server directories** — `src/server/**/application/**`, `src/server/**/infrastructure/**`, and `src/server/**/domain/**` are blocked from the client; the `api/` layer is deliberately exempt so `*.functions.ts` files (which use `createServerFn`) remain client-importable — the compiler strips the handler and emits an RPC stub, but import-protection scans source before that transformation, so blocking `api/` would false-positive on every server-function import; (3) **`.server.` suffix** — any `*.server.*` file is blocked from the client (framework default). These same boundaries are defined once in `config/architecture-boundaries.mjs` and consumed by both Vite (build-time) and ESLint (lint-time), so a violation fails `pnpm lint`/`pnpm verify` as well as the build.
 
 ### Server function rules
 
@@ -168,11 +168,34 @@ pnpm db:studio        # Open Drizzle Studio
 
 pnpm test             # Vitest
 pnpm typecheck        # TypeScript type-check (tsc --noEmit)
-pnpm lint             # ESLint
+pnpm lint             # ESLint (includes architecture-boundary rules)
+pnpm verify           # lint + typecheck + test — the authoritative gate
 pnpm format           # Prettier + ESLint fix
 pnpm check            # Prettier check (CI)
 pnpm generate-routes  # Regenerate TanStack Router route tree
+pnpm gen <generator>  # Scaffold from a template (feature | server-fn | route | table)
 ```
+
+## Scaffolding
+
+Scaffold new code with the Plop generators instead of hand-writing boilerplate — they mirror the `todos` reference vertical, and the output is designed to pass `pnpm verify` once you fill in the logic. Every prompt has a CLI flag, so the commands are non-interactive:
+
+```bash
+# FSD client feature slice (index.ts barrel + ui/ component)
+pnpm gen feature --name <kebab>
+
+# Inside-out server capability: zod contract + domain + port + use-case
+# + Drizzle repo + createServerFn + client query/mutation hook
+pnpm gen server-fn --context <ctx> --entity <entity> --name <op> --type <query|mutation>
+
+# File-based route (+ page). --authed true places it under the _authed guard.
+pnpm gen route --path <path> --authed <true|false>
+
+# Drizzle table in the module's infrastructure/ + registration in schema.ts
+pnpm gen table --context <ctx> --name <table>
+```
+
+After scaffolding: implement the logic, then run `pnpm verify`. For new routes also run `pnpm generate-routes`; for new tables run `pnpm db:generate`.
 
 ## Project Structure
 
@@ -199,15 +222,20 @@ drizzle/                      # SQL migration files (commit these)
 
 ## Adding a New Domain
 
-1. Create `src/shared/contracts/<your-domain>/` with `<domain>.schemas.ts` + `index.ts` (the shared zod contract).
-2. Copy `src/server/modules/todos/` → `src/server/modules/<your-domain>/`.
-3. Copy `src/features/todos/` → `src/features/<your-domain>/`.
-4. Add your tables to `src/server/shared/db/schema.ts`.
-5. Run `pnpm db:generate && pnpm db:migrate`.
-6. Add a route file in `src/routes/` that renders your new page component.
+The fastest path is the generators (see [Scaffolding](#scaffolding)) — they mirror the `todos` vertical and wire up the boilerplate for you:
+
+1. `pnpm gen feature --name <your-domain>` — the client feature slice.
+2. `pnpm gen server-fn --context <your-domain> --entity <entity> --name <op> --type <query|mutation>` — contract + domain + port + use-case + repo + `createServerFn` + client hook. Re-run per operation.
+3. `pnpm gen table --context <your-domain> --name <table>` — a Drizzle table in `src/server/modules/<your-domain>/infrastructure/` (auto-registered in `src/server/shared/db/schema.ts`).
+4. `pnpm gen route --path <your-domain> --authed <true|false>` — a route + page, then `pnpm generate-routes`.
+5. Fill in the generated stubs (the `todos` vertical is the reference), then `pnpm db:generate && pnpm db:migrate`.
+6. `pnpm verify` must pass.
+
+Prefer the generators over hand-copying `todos/`. If you do copy by hand, note that tables live in each module's `infrastructure/<name>.table.ts` and are re-exported from `src/server/shared/db/schema.ts` — they are not defined inline in `schema.ts`.
 
 ## Notes
 
 - **Demo stripped**: the repo has been trimmed to the `todos` vertical. `src/routes/demo/` no longer exists; `src/server/modules/todos/` and `src/features/todos/` are the sole reference implementation.
 - **shadcn components**: `pnpm dlx shadcn@latest add button`
 - **Nitro deploy**: the build output in `.output/` is a self-contained Node server. See [Nitro deploy docs](https://v3.nitro.build/deploy) for platform-specific presets (Vercel, Fly.io, Cloudflare, etc.).
+- **AI-agent governance**: `CLAUDE.md` (router) + the `tanstack-fsd-architecture` skill encode the architecture rules; the generators above, a SessionStart reminder, and a Stop-time `pnpm verify` gate live under `.claude/`. Slash commands `/new-feature`, `/new-server-fn`, `/new-route`, `/new-table` wrap the generators.
