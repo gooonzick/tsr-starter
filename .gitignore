@@ -16,3 +16,6 @@ todos.json
 src/routeTree.gen.ts
 .agent/docs
 volumes
+
+# superpowers working docs (plans/specs) — kept locally, not tracked
+docs/superpowers/
