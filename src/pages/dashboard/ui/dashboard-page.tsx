@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import { Route as AuthedRoute } from '@/routes/_authed'
 import { Card } from '@/shared/ui/card'
 import { Button } from '@/shared/ui/button'
 
@@ -26,8 +25,9 @@ const HIGHLIGHTS = [
   },
 ]
 
-export default function DashboardPage() {
-  const { user } = AuthedRoute.useRouteContext()
+// The authenticated user comes from the route context, passed in by the route
+// (FSD: pages must not import from @/routes).
+export default function DashboardPage({ user }: { user: { name: string } }) {
   return (
     <main className="page-wrap px-4 py-12">
       <section>

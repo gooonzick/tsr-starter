@@ -17,10 +17,6 @@ vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigate,
 }))
 
-vi.mock('@/routes/login', () => ({
-  Route: { useSearch: () => ({ redirect: undefined }) },
-}))
-
 beforeEach(() => {
   signInEmail.mockClear().mockResolvedValue({ error: null })
   signUpEmail.mockClear().mockResolvedValue({ error: null })

@@ -2,7 +2,6 @@ import { z } from 'zod'
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { signIn, signUp } from '@/shared/api/auth-client'
-import { Route as LoginRoute } from '@/routes/login'
 import { safeRedirectTarget } from '@/shared/lib/redirect'
 import { useAppForm } from '@/shared/ui/form'
 import { Tabs } from '@/shared/ui/tabs'
@@ -13,12 +12,13 @@ type Mode = 'signin' | 'signup'
 // name is present in the form but unconstrained in sign-in mode
 const signInFormSchema = signInInput.extend({ name: z.string() })
 
-export function AuthForm() {
+// The post-login target is passed in by the route (FSD: features must not
+// import from @/routes).
+export function AuthForm({ redirect }: { redirect?: string }) {
   const [mode, setMode] = useState<Mode>('signin')
   const [serverError, setServerError] = useState<string | null>(null)
 
   const navigate = useNavigate()
-  const { redirect } = LoginRoute.useSearch()
 
   const form = useAppForm({
     defaultValues: { name: '', email: '', password: '' },
