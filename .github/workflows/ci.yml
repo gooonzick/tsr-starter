@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: pnpm verify (lint + typecheck + test)
+    runs-on: ubuntu-latest
+
+    # Service container mirrors compose.yaml so CI reproduces the dev environment.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Ephemeral CI service credentials — safe to inline.
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/test
+      BETTER_AUTH_URL: http://localhost:3000
+      # Real secret — from GitHub Secrets, never inline.
+      BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # src/routeTree.gen.ts is gitignored; a fresh checkout lacks it and tsc
+      # fails with ~24 "Cannot find module './routeTree.gen'" errors.
+      - name: Generate route tree
+        run: pnpm generate-routes
+
+      # The unit suite needs no database, but this validates that everything
+      # committed under drizzle/ applies cleanly to a fresh Postgres — the only
+      # automated check on the migration files.
+      - name: Apply database migrations
+        run: pnpm db:migrate
+
+      - name: Verify (lint + typecheck + test)
+        run: pnpm verify
+
+      # No thresholds are configured yet (see the coverage block in
+      # vite.config.ts), so this cannot fail on a percentage. It catches
+      # coverage-instrumentation breakage and reserves the slot for when
+      # thresholds are introduced.
+      - name: Run coverage (no thresholds yet — reserves the slot)
+        run: pnpm coverage
