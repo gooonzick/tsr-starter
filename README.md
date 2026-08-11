@@ -4,17 +4,17 @@ Production-ready fullstack boilerplate built on TanStack Start (Vite 8, Nitro), 
 
 ## Stack
 
-| Layer | Technology |
-|---|---|
-| Framework | TanStack Start (`@tanstack/react-start`) + Nitro |
-| UI | React 19, Tailwind v4, shadcn/ui (Radix primitives) |
-| Routing | TanStack Router (file-based, auto-generated) |
-| Server functions | `createServerFn` — typed RPC over HTTP |
-| Data fetching | TanStack Query + `@tanstack/react-router-ssr-query` |
-| Database | drizzle-orm + `pg` (node-postgres), PostgreSQL |
-| Auth | better-auth v1 |
-| Forms | TanStack Form |
-| Observability | Sentry (`@sentry/tanstackstart-react`), PostHog |
+| Layer            | Technology                                          |
+| ---------------- | --------------------------------------------------- |
+| Framework        | TanStack Start (`@tanstack/react-start`) + Nitro    |
+| UI               | React 19, Tailwind v4, shadcn/ui (Radix primitives) |
+| Routing          | TanStack Router (file-based, auto-generated)        |
+| Server functions | `createServerFn` — typed RPC over HTTP              |
+| Data fetching    | TanStack Query + `@tanstack/react-router-ssr-query` |
+| Database         | drizzle-orm + `pg` (node-postgres), PostgreSQL      |
+| Auth             | better-auth v1                                      |
+| Forms            | TanStack Form                                       |
+| Observability    | Sentry (`@sentry/tanstackstart-react`), PostHog     |
 
 ## Architecture
 
@@ -58,11 +58,11 @@ src/server/shared/
 
 ### File suffixes (enforced by Vite + ESLint)
 
-| Suffix | Rule |
-|---|---|
-| `*.server.ts` | Server-only — db client, secrets, repos, auth instance. Blocked from client bundles. |
-| `*.functions.ts` | `createServerFn` wrappers — the HTTP boundary. |
-| `*.ts` / `*.tsx` | Client-safe — zod schemas, derived types, UI. |
+| Suffix           | Rule                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| `*.server.ts`    | Server-only — db client, secrets, repos, auth instance. Blocked from client bundles. |
+| `*.functions.ts` | `createServerFn` wrappers — the HTTP boundary.                                       |
+| `*.ts` / `*.tsx` | Client-safe — zod schemas, derived types, UI.                                        |
 
 Vite import protection runs with `behavior: 'error'` and enforces three layers of isolation: (1) **blocked specifiers** — `pg`, `drizzle-orm/**`, `better-auth`, `better-auth/adapters/**`, and `better-auth/tanstack-start` are banned from the client bundle, along with Node built-ins `node:fs`, `node:path`, and `node:crypto`; client-safe re-exports such as `better-auth/react` are not blocked; (2) **inner server directories** — `src/server/**/application/**`, `src/server/**/infrastructure/**`, and `src/server/**/domain/**` are blocked from the client; the `api/` layer is deliberately exempt so `*.functions.ts` files (which use `createServerFn`) remain client-importable — the compiler strips the handler and emits an RPC stub, but import-protection scans source before that transformation, so blocking `api/` would false-positive on every server-function import; (3) **`.server.` suffix** — any `*.server.*` file is blocked from the client (framework default). These same boundaries are defined once in `config/architecture-boundaries.mjs` and consumed by both Vite (build-time) and ESLint (lint-time), so a violation fails `pnpm lint`/`pnpm verify` as well as the build.
 
@@ -104,8 +104,8 @@ Import `getDb()` / `getAuth()`, never a bare `db` / `auth`. Both are
 `createServerOnlyFn` memoized accessors, so `process.env` is untouched at
 module-evaluation time and the server tree can be imported without a database.
 
-*Breaking change vs earlier versions of this starter, which exported `db` and
-`auth` directly.*
+_Breaking change vs earlier versions of this starter, which exported `db` and
+`auth` directly._
 
 ## Getting Started
 

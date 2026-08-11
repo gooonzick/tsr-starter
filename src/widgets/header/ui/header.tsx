@@ -13,7 +13,8 @@ export default function Header() {
             to="/"
             className="inline-flex items-center gap-0.5 font-mono text-base font-semibold tracking-tight text-[var(--text)] no-underline"
           >
-            <span>tsr</span><span className="text-[var(--brand)]">▍</span>
+            <span>tsr</span>
+            <span className="text-[var(--brand)]">▍</span>
           </Link>
         </div>
 
@@ -25,14 +26,18 @@ export default function Header() {
               <Link
                 to="/dashboard"
                 className="text-sm text-[var(--text-dim)] no-underline transition-colors hover:text-[var(--text)]"
-                activeProps={{ className: 'text-sm text-[var(--brand)] no-underline' }}
+                activeProps={{
+                  className: 'text-sm text-[var(--brand)] no-underline',
+                }}
               >
                 Dashboard
               </Link>
               <Link
                 to="/todos"
                 className="text-sm text-[var(--text-dim)] no-underline transition-colors hover:text-[var(--text)]"
-                activeProps={{ className: 'text-sm text-[var(--brand)] no-underline' }}
+                activeProps={{
+                  className: 'text-sm text-[var(--brand)] no-underline',
+                }}
               >
                 Todos
               </Link>

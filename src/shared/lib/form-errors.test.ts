@@ -8,12 +8,18 @@ import {
 
 describe('caughtErrorMessage', () => {
   it('masks an unmarked Error behind the fallback', () => {
-    const err = new Error('duplicate key value violates unique constraint "todos_pkey"')
-    expect(caughtErrorMessage(err, 'Something went wrong')).toBe('Something went wrong')
+    const err = new Error(
+      'duplicate key value violates unique constraint "todos_pkey"',
+    )
+    expect(caughtErrorMessage(err, 'Something went wrong')).toBe(
+      'Something went wrong',
+    )
   })
 
   it('surfaces a userFacing-marked Error with the marker stripped', () => {
-    expect(caughtErrorMessage(new Error(userFacing('Title taken')), 'fb')).toBe('Title taken')
+    expect(caughtErrorMessage(new Error(userFacing('Title taken')), 'fb')).toBe(
+      'Title taken',
+    )
   })
 
   it('surfaces a non-empty raw string verbatim', () => {
@@ -32,14 +38,16 @@ describe('caughtErrorMessage', () => {
 describe('firstZodErrorMessage', () => {
   it('prefixes the path for a field error', () => {
     expect(
-      firstZodErrorMessage({ issues: [{ message: 'Required', path: ['title'] }] }),
+      firstZodErrorMessage({
+        issues: [{ message: 'Required', path: ['title'] }],
+      }),
     ).toBe('title: Required')
   })
 
   it('omits the prefix for a root error', () => {
-    expect(firstZodErrorMessage({ issues: [{ message: 'Bad form', path: [] }] })).toBe(
-      'Bad form',
-    )
+    expect(
+      firstZodErrorMessage({ issues: [{ message: 'Bad form', path: [] }] }),
+    ).toBe('Bad form')
   })
 
   it('handles an empty issue list', () => {
@@ -54,7 +62,9 @@ describe('firstFormErrorMessage', () => {
   })
 
   it('walks a nested structure for the first message', () => {
-    expect(firstFormErrorMessage([{ nested: [{ message: 'boom' }] }], 'fb')).toBe('boom')
+    expect(
+      firstFormErrorMessage([{ nested: [{ message: 'boom' }] }], 'fb'),
+    ).toBe('boom')
   })
 
   it('falls back when errors exist but carry no message', () => {

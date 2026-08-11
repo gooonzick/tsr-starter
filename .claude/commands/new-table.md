@@ -2,6 +2,7 @@
 description: Scaffold a Drizzle table schema file, then implement it.
 argument-hint: <context> <table-name>
 ---
+
 Scaffold a new database table following the project schema conventions.
 
 1. Run: `pnpm gen table --context $1 --name $2`

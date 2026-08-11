@@ -1,15 +1,13 @@
-import { createServerFn } from '@tanstack/react-start'
-import { authMiddleware } from '@/server/shared/middleware/auth.middleware'
-import { make{{pascalCase entity}}Repository } from '../infrastructure/{{kebabCase entity}}.drizzle.server'
-import * as {{camelCase entity}}Contract from '@/shared/contracts/{{kebabCase context}}/{{kebabCase entity}}.schemas'
-// plop:imports
-
-// The serverFn is the delivery layer (a controller). It is THIN: enforce auth
-// (via middleware) -> validate input -> build deps from the middleware context
-// -> call the use-case. No business logic lives here.
-//
-// Authorization + ownership: `authMiddleware` injects `{ user, db }`; we pass
-// `context.user` as the actor so ownership is derived from the session, never
-// from client input.
-
-// plop:fns
+import { createServerFn } from '@tanstack/react-start' import { authMiddleware }
+from '@/server/shared/middleware/auth.middleware' import { make{{pascalCase
+  entity
+}}Repository } from '../infrastructure/{{kebabCase entity}}.drizzle.server'
+import * as
+{{camelCase entity}}Contract from '@/shared/contracts/{{kebabCase
+  context
+}}/{{kebabCase entity}}.schemas' // plop:imports // The serverFn is the delivery
+layer (a controller). It is THIN: enforce auth // (via middleware) -> validate
+input -> build deps from the middleware context // -> call the use-case. No
+business logic lives here. // // Authorization + ownership: `authMiddleware`
+injects `{ user, db }`; we pass // `context.user` as the actor so ownership is
+derived from the session, never // from client input. // plop:fns

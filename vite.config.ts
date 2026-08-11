@@ -1,7 +1,10 @@
 import { resolve } from 'node:path'
 import { defineConfig } from 'vitest/config'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
-import { serverOnlySpecifiers, serverInnerLayerGlobs } from './config/architecture-boundaries.mjs'
+import {
+  serverOnlySpecifiers,
+  serverInnerLayerGlobs,
+} from './config/architecture-boundaries.mjs'
 
 import viteReact, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'

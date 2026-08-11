@@ -2,6 +2,7 @@
 description: Scaffold a new FSD feature slice, then implement it.
 argument-hint: <feature-name-kebab>
 ---
+
 Scaffold a new feature slice following the FSD recipe.
 
 1. Run: `pnpm gen feature --name $1`

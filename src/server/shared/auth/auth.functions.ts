@@ -7,8 +7,10 @@ import { getAuth } from './auth.server'
 //
 // NOTE: this installed Start version exposes `getRequest()` (the historical
 // `getWebRequest` was renamed). It takes no args and returns a `Request`.
-export const getSession = createServerFn({ method: 'GET' }).handler(async () => {
-  const request = getRequest()
-  const session = await getAuth().api.getSession({ headers: request.headers })
-  return session // { user, session } | null
-})
+export const getSession = createServerFn({ method: 'GET' }).handler(
+  async () => {
+    const request = getRequest()
+    const session = await getAuth().api.getSession({ headers: request.headers })
+    return session // { user, session } | null
+  },
+)

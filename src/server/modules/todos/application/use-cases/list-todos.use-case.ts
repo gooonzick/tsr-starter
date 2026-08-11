@@ -21,5 +21,9 @@ export interface ListTodosUseCaseInput {
 export const makeListTodos =
   ({ repo, actor }: Deps) =>
   async (input: ListTodosUseCaseInput): Promise<ListTodosPage> => {
-    return repo.list({ ...input, ownerId: actor.id, cursor: input.cursor ?? null })
+    return repo.list({
+      ...input,
+      ownerId: actor.id,
+      cursor: input.cursor ?? null,
+    })
   }

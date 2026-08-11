@@ -2,6 +2,7 @@
 description: Scaffold a server function + use-case + client query hook, then implement it.
 argument-hint: <context> <entity> <operation> <query|mutation>
 ---
+
 Scaffold a new server capability following the inside-out recipe.
 
 1. Run: `pnpm gen server-fn --context $1 --entity $2 --name $3 --type $4`

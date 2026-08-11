@@ -9,7 +9,9 @@ describe('user-facing marker', () => {
   })
 
   it('does not treat an arbitrary message as user-facing', () => {
-    expect(isUserFacing('duplicate key value violates unique constraint')).toBe(false)
+    expect(isUserFacing('duplicate key value violates unique constraint')).toBe(
+      false,
+    )
   })
 
   it('preserves an empty payload', () => {

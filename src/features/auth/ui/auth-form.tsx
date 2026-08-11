@@ -22,13 +22,18 @@ export function AuthForm({ redirect }: { redirect?: string }) {
 
   const form = useAppForm({
     defaultValues: { name: '', email: '', password: '' },
-    validators: { onSubmit: mode === 'signup' ? signUpInput : signInFormSchema },
+    validators: {
+      onSubmit: mode === 'signup' ? signUpInput : signInFormSchema,
+    },
     onSubmit: async ({ value }) => {
       setServerError(null)
       try {
         const result =
           mode === 'signin'
-            ? await signIn.email({ email: value.email, password: value.password })
+            ? await signIn.email({
+                email: value.email,
+                password: value.password,
+              })
             : await signUp.email({
                 email: value.email,
                 password: value.password,
@@ -37,7 +42,8 @@ export function AuthForm({ redirect }: { redirect?: string }) {
         // Better Auth returns `{ error }` rather than throwing on auth failures.
         if (result.error) {
           setServerError(
-            result.error.message ?? 'Could not authenticate. Check your details and try again.',
+            result.error.message ??
+              'Could not authenticate. Check your details and try again.',
           )
           return
         }

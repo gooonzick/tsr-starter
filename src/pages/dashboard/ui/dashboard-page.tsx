@@ -36,7 +36,8 @@ export default function DashboardPage({ user }: { user: { name: string } }) {
           Welcome back, {user.name}
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-[var(--text-dim)]">
-          This is your authenticated home. Explore the reference todos vertical below.
+          This is your authenticated home. Explore the reference todos vertical
+          below.
         </p>
         <div className="mt-6">
           <Button asChild>

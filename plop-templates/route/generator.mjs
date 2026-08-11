@@ -4,8 +4,17 @@ export function setRouteGenerator(plop) {
   plop.setGenerator('route', {
     description: 'TanStack Router file-based route (+ optional page)',
     prompts: [
-      { type: 'input', name: 'path', message: 'Route path (e.g. dashboard/reports):' },
-      { type: 'confirm', name: 'authed', message: 'Behind the _authed guard?', default: true },
+      {
+        type: 'input',
+        name: 'path',
+        message: 'Route path (e.g. dashboard/reports):',
+      },
+      {
+        type: 'confirm',
+        name: 'authed',
+        message: 'Behind the _authed guard?',
+        default: true,
+      },
     ],
     actions: (data) => {
       const base = data?.authed ? 'src/routes/_authed' : 'src/routes'

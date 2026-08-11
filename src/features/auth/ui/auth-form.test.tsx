@@ -33,7 +33,10 @@ describe('AuthForm', () => {
     await user.type(screen.getByLabelText('Password'), 'password123')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(signInEmail).toHaveBeenCalledOnce()
-    expect(signInEmail).toHaveBeenCalledWith({ email: 'a@b.com', password: 'password123' })
+    expect(signInEmail).toHaveBeenCalledWith({
+      email: 'a@b.com',
+      password: 'password123',
+    })
     expect(signUpEmail).not.toHaveBeenCalled()
     expect(navigate).toHaveBeenCalledWith({ to: '/dashboard' })
   })
@@ -44,7 +47,9 @@ describe('AuthForm', () => {
     await user.type(screen.getByLabelText('Email'), 'user@example.com')
     await user.type(screen.getByLabelText('Password'), 'short')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    expect(await screen.findByText('Password must be at least 8 characters')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Password must be at least 8 characters'),
+    ).toBeInTheDocument()
     expect(signInEmail).not.toHaveBeenCalled()
   })
 
@@ -53,7 +58,9 @@ describe('AuthForm', () => {
     render(<AuthForm />)
     await user.type(screen.getByLabelText('Password'), 'short')
     await user.tab() // blur the password field without submitting
-    expect(screen.queryByText('Password must be at least 8 characters')).not.toBeInTheDocument()
+    expect(
+      screen.queryByText('Password must be at least 8 characters'),
+    ).not.toBeInTheDocument()
   })
 
   it('mode-aware: sign-up with empty Name is blocked by zod signUpInput', async () => {
@@ -76,7 +83,11 @@ describe('AuthForm', () => {
     await user.type(screen.getByLabelText('Password'), 'password123')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
     expect(signUpEmail).toHaveBeenCalledOnce()
-    expect(signUpEmail).toHaveBeenCalledWith({ email: 'a@b.com', password: 'password123', name: 'Ada' })
+    expect(signUpEmail).toHaveBeenCalledWith({
+      email: 'a@b.com',
+      password: 'password123',
+      name: 'Ada',
+    })
   })
 
   it('server error surfaces and navigate is not called', async () => {

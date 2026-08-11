@@ -10,7 +10,9 @@ import {
 
 describe('createTodoInput schema', () => {
   it('parses a valid input', () => {
-    expect(createTodoInput.parse({ title: 'Buy milk' })).toEqual({ title: 'Buy milk' })
+    expect(createTodoInput.parse({ title: 'Buy milk' })).toEqual({
+      title: 'Buy milk',
+    })
   })
 
   it('rejects an empty title', () => {
@@ -30,7 +32,10 @@ describe('listTodosInput', () => {
   })
 
   it('trims search and accepts a valid status', () => {
-    const parsed = listTodosInput.parse({ status: 'active', search: '  milk  ' })
+    const parsed = listTodosInput.parse({
+      status: 'active',
+      search: '  milk  ',
+    })
     expect(parsed.status).toBe('active')
     expect(parsed.search).toBe('milk')
   })
@@ -52,7 +57,9 @@ describe('listTodosResult', () => {
   it('validates items + nullable nextCursor', () => {
     const now = new Date()
     const parsed = listTodosResult.parse({
-      items: [{ id: '1', ownerId: 'u', title: 't', completed: false, createdAt: now }],
+      items: [
+        { id: '1', ownerId: 'u', title: 't', completed: false, createdAt: now },
+      ],
       nextCursor: null,
     })
     expect(parsed.items).toHaveLength(1)

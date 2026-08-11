@@ -176,8 +176,8 @@ Build inside-out. Each step names the file to create.
 
    ```ts
    export const createDeal = createServerFn({ method: 'POST' })
-     .middleware([authMiddleware])      // the security boundary
-     .validator(createDealSchema)       // validation at the edge
+     .middleware([authMiddleware]) // the security boundary
+     .validator(createDealSchema) // validation at the edge
      .handler(async ({ data, context }) => {
        const repo = makeDealRepository(context.db)
        return makeCreateDeal({ repo, actor: context.user })(data)
@@ -218,8 +218,10 @@ state with raw `useState`.
 ```tsx
 const form = useAppForm({
   defaultValues: { title: '' },
-  validators: { onSubmit: createTodoInput },   // reuse the zod contract
-  onSubmit: async ({ value, formApi }) => { /* ... */ },
+  validators: { onSubmit: createTodoInput }, // reuse the zod contract
+  onSubmit: async ({ value, formApi }) => {
+    /* ... */
+  },
 })
 // <form.AppField name="title">{(field) => <field.TextField label="Title" />}</form.AppField>
 // <form.AppForm><form.SubmitButton>Add</form.SubmitButton></form.AppForm>

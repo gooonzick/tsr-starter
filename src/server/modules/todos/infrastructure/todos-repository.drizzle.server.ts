@@ -14,10 +14,14 @@ import type { Todo, NewTodo } from '../domain/todo'
 // Cursor = base64url of `${createdAtEpochMs}|${id}`. Opaque to the client.
 // Exported so the encode/decode logic is unit-testable without a DB.
 export function encodeCursor(todo: Todo): string {
-  return Buffer.from(`${todo.createdAt.getTime()}|${todo.id}`).toString('base64url')
+  return Buffer.from(`${todo.createdAt.getTime()}|${todo.id}`).toString(
+    'base64url',
+  )
 }
 
-export function decodeCursor(cursor: string): { createdAt: Date; id: string } | null {
+export function decodeCursor(
+  cursor: string,
+): { createdAt: Date; id: string } | null {
   try {
     const decoded = Buffer.from(cursor, 'base64url').toString('utf8')
     const sep = decoded.indexOf('|')
@@ -36,10 +40,13 @@ export function decodeCursor(cursor: string): { createdAt: Date; id: string } | 
 export function makeTodosRepository(db: DB): TodosRepository {
   return {
     async list(query: ListTodosQuery): Promise<ListTodosPage> {
-      const conditions: Array<SQL | undefined> = [eq(todos.ownerId, query.ownerId)]
+      const conditions: Array<SQL | undefined> = [
+        eq(todos.ownerId, query.ownerId),
+      ]
 
       if (query.status === 'active') conditions.push(eq(todos.completed, false))
-      if (query.status === 'completed') conditions.push(eq(todos.completed, true))
+      if (query.status === 'completed')
+        conditions.push(eq(todos.completed, true))
 
       const term = query.search.trim()
       if (term.length > 0) {
@@ -56,7 +63,10 @@ export function makeTodosRepository(db: DB): TodosRepository {
           conditions.push(
             or(
               lt(todos.createdAt, decoded.createdAt),
-              and(eq(todos.createdAt, decoded.createdAt), lt(todos.id, decoded.id)),
+              and(
+                eq(todos.createdAt, decoded.createdAt),
+                lt(todos.id, decoded.id),
+              ),
             ),
           )
         }
@@ -73,7 +83,9 @@ export function makeTodosRepository(db: DB): TodosRepository {
       const pageRows = hasMore ? rows.slice(0, query.limit) : rows
       const items = pageRows.map(toDomain)
       const nextCursor =
-        hasMore && items.length > 0 ? encodeCursor(items[items.length - 1]) : null
+        hasMore && items.length > 0
+          ? encodeCursor(items[items.length - 1])
+          : null
 
       return { items, nextCursor }
     },

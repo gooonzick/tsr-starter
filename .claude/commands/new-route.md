@@ -2,6 +2,7 @@
 description: Scaffold a new TanStack Router route file, then implement it.
 argument-hint: <route-path> <true|false>
 ---
+
 Scaffold a new route following the project routing conventions.
 
 1. Run: `pnpm gen route --path $1 --authed $2`

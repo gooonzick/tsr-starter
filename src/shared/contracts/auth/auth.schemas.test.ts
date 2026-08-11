@@ -8,11 +8,15 @@ describe('signInInput schema', () => {
   })
 
   it('rejects an invalid email', () => {
-    expect(() => signInInput.parse({ email: 'nope', password: 'password123' })).toThrow()
+    expect(() =>
+      signInInput.parse({ email: 'nope', password: 'password123' }),
+    ).toThrow()
   })
 
   it('rejects a password shorter than 8 characters', () => {
-    expect(() => signInInput.parse({ email: 'a@b.com', password: 'short' })).toThrow()
+    expect(() =>
+      signInInput.parse({ email: 'a@b.com', password: 'short' }),
+    ).toThrow()
   })
 })
 
@@ -24,7 +28,11 @@ describe('signUpInput schema', () => {
 
   it('rejects a missing/empty name', () => {
     expect(() =>
-      signUpInput.parse({ email: 'a@b.com', password: 'password123', name: '' }),
+      signUpInput.parse({
+        email: 'a@b.com',
+        password: 'password123',
+        name: '',
+      }),
     ).toThrow()
   })
 })

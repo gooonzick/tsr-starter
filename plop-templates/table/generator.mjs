@@ -6,8 +6,16 @@ export function setTableGenerator(plop) {
   plop.setGenerator('table', {
     description: 'Drizzle table + schema registration',
     prompts: [
-      { type: 'input', name: 'context', message: 'Module/context (kebab-case):' },
-      { type: 'input', name: 'name', message: 'Table name (kebab-case singular):' },
+      {
+        type: 'input',
+        name: 'context',
+        message: 'Module/context (kebab-case):',
+      },
+      {
+        type: 'input',
+        name: 'name',
+        message: 'Table name (kebab-case singular):',
+      },
     ],
     actions: (data) => {
       const kebabCase = plop.getHelper('kebabCase')
@@ -21,7 +29,8 @@ export function setTableGenerator(plop) {
       // schema.ts uses named exports: export { todos } from '...'
       const registrationLine = `export { ${camelName} } from '@/server/modules/${kebabCtx}/infrastructure/${kebabName}.table'`
       const schemaHasExport =
-        existsSync(schemaPath) && readFileSync(schemaPath, 'utf8').includes(registrationLine)
+        existsSync(schemaPath) &&
+        readFileSync(schemaPath, 'utf8').includes(registrationLine)
 
       return [
         {

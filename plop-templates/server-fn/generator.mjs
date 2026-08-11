@@ -22,7 +22,11 @@ export function setServerFnGenerator(plop) {
         name: 'entity',
         message: 'Domain entity (singular, e.g. todo):',
       },
-      { type: 'input', name: 'name', message: 'Operation name (e.g. createTodo):' },
+      {
+        type: 'input',
+        name: 'name',
+        message: 'Operation name (e.g. createTodo):',
+      },
       {
         type: 'list',
         name: 'type',

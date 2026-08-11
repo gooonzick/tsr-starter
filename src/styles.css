@@ -7,106 +7,106 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --bg-base: #FBFCFD;
-  --surface: #FFFFFF;
-  --surface-2: #F4F6F8;
-  --line: rgba(10, 12, 16, 0.10);
+  --bg-base: #fbfcfd;
+  --surface: #ffffff;
+  --surface-2: #f4f6f8;
+  --line: rgba(10, 12, 16, 0.1);
   --line-strong: rgba(10, 12, 16, 0.16);
-  --text: #0E141B;
-  --text-dim: #52606D;
-  --text-faint: #8A97A4;
-  --brand: #E07A00;
-  --brand-strong: #C96A00;
+  --text: #0e141b;
+  --text-dim: #52606d;
+  --text-faint: #8a97a4;
+  --brand: #e07a00;
+  --brand-strong: #c96a00;
   --brand-soft: rgba(224, 122, 0, 0.12);
   --brand-line: rgba(224, 122, 0, 0.5);
 
-  --background: #FBFCFD;
-  --foreground: #0E141B;
-  --card: #FFFFFF;
-  --card-foreground: #0E141B;
-  --popover: #FFFFFF;
-  --popover-foreground: #0E141B;
-  --primary: #E07A00;
-  --primary-foreground: #FFFFFF;
-  --secondary: #F4F6F8;
-  --secondary-foreground: #0E141B;
-  --muted: #F4F6F8;
-  --muted-foreground: #52606D;
-  --accent: #F4F6F8;
-  --accent-foreground: #0E141B;
-  --destructive: #D92D20;
-  --destructive-foreground: #FFFFFF;
-  --border: rgba(10, 12, 16, 0.10);
+  --background: #fbfcfd;
+  --foreground: #0e141b;
+  --card: #ffffff;
+  --card-foreground: #0e141b;
+  --popover: #ffffff;
+  --popover-foreground: #0e141b;
+  --primary: #e07a00;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f6f8;
+  --secondary-foreground: #0e141b;
+  --muted: #f4f6f8;
+  --muted-foreground: #52606d;
+  --accent: #f4f6f8;
+  --accent-foreground: #0e141b;
+  --destructive: #d92d20;
+  --destructive-foreground: #ffffff;
+  --border: rgba(10, 12, 16, 0.1);
   --input: rgba(10, 12, 16, 0.14);
-  --ring: #E07A00;
+  --ring: #e07a00;
   --radius: 0.25rem;
 
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #0E141B;
-  --sidebar-primary: #E07A00;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F4F6F8;
-  --sidebar-accent-foreground: #0E141B;
-  --sidebar-border: rgba(10, 12, 16, 0.10);
-  --sidebar-ring: #E07A00;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0e141b;
+  --sidebar-primary: #e07a00;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f4f6f8;
+  --sidebar-accent-foreground: #0e141b;
+  --sidebar-border: rgba(10, 12, 16, 0.1);
+  --sidebar-ring: #e07a00;
 
-  --chart-1: #E07A00;
-  --chart-2: #52606D;
-  --chart-3: #8A97A4;
-  --chart-4: #C96A00;
-  --chart-5: #0E141B;
+  --chart-1: #e07a00;
+  --chart-2: #52606d;
+  --chart-3: #8a97a4;
+  --chart-4: #c96a00;
+  --chart-5: #0e141b;
 
   --dot-color: rgba(10, 12, 16, 0.04);
 }
 
 .dark {
-  --bg-base: #0A0C10;
-  --surface: #0E1116;
+  --bg-base: #0a0c10;
+  --surface: #0e1116;
   --surface-2: #141921;
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.14);
-  --text: #E7ECF2;
-  --text-dim: #9AA6B2;
-  --text-faint: #5C6672;
-  --brand: #FFA938;
-  --brand-strong: #FFB85C;
+  --text: #e7ecf2;
+  --text-dim: #9aa6b2;
+  --text-faint: #5c6672;
+  --brand: #ffa938;
+  --brand-strong: #ffb85c;
   --brand-soft: rgba(255, 169, 56, 0.14);
   --brand-line: rgba(255, 169, 56, 0.45);
 
-  --background: #0A0C10;
-  --foreground: #E7ECF2;
-  --card: #0E1116;
-  --card-foreground: #E7ECF2;
-  --popover: #0E1116;
-  --popover-foreground: #E7ECF2;
-  --primary: #FFA938;
-  --primary-foreground: #0A0C10;
+  --background: #0a0c10;
+  --foreground: #e7ecf2;
+  --card: #0e1116;
+  --card-foreground: #e7ecf2;
+  --popover: #0e1116;
+  --popover-foreground: #e7ecf2;
+  --primary: #ffa938;
+  --primary-foreground: #0a0c10;
   --secondary: #141921;
-  --secondary-foreground: #E7ECF2;
+  --secondary-foreground: #e7ecf2;
   --muted: #141921;
-  --muted-foreground: #9AA6B2;
-  --accent: #151B23;
-  --accent-foreground: #E7ECF2;
-  --destructive: #F2545B;
-  --destructive-foreground: #0A0C10;
+  --muted-foreground: #9aa6b2;
+  --accent: #151b23;
+  --accent-foreground: #e7ecf2;
+  --destructive: #f2545b;
+  --destructive-foreground: #0a0c10;
   --border: rgba(255, 255, 255, 0.08);
   --input: rgba(255, 255, 255, 0.12);
-  --ring: #FFA938;
+  --ring: #ffa938;
 
-  --sidebar: #0E1116;
-  --sidebar-foreground: #E7ECF2;
-  --sidebar-primary: #FFA938;
-  --sidebar-primary-foreground: #0A0C10;
-  --sidebar-accent: #151B23;
-  --sidebar-accent-foreground: #E7ECF2;
+  --sidebar: #0e1116;
+  --sidebar-foreground: #e7ecf2;
+  --sidebar-primary: #ffa938;
+  --sidebar-primary-foreground: #0a0c10;
+  --sidebar-accent: #151b23;
+  --sidebar-accent-foreground: #e7ecf2;
   --sidebar-border: rgba(255, 255, 255, 0.08);
-  --sidebar-ring: #FFA938;
+  --sidebar-ring: #ffa938;
 
-  --chart-1: #FFA938;
-  --chart-2: #9AA6B2;
-  --chart-3: #5C6672;
-  --chart-4: #FFB85C;
-  --chart-5: #E7ECF2;
+  --chart-1: #ffa938;
+  --chart-2: #9aa6b2;
+  --chart-3: #5c6672;
+  --chart-4: #ffb85c;
+  --chart-5: #e7ecf2;
 
   --dot-color: rgba(255, 255, 255, 0.025);
 }
@@ -177,7 +177,12 @@ body::before {
   z-index: -1;
   background: radial-gradient(circle, var(--dot-color) 1px, transparent 1px);
   background-size: 32px 32px;
-  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 95%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black 55%,
+    transparent 95%
+  );
   mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 95%);
 }
 
@@ -232,17 +237,30 @@ pre code {
 
 button,
 a {
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
 }
 
 @keyframes flow {
-  0% { background-position: 0% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: 0% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .animate-rise {
@@ -255,7 +273,9 @@ a {
     opacity: 1;
     transform: none;
   }
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
   }
 }

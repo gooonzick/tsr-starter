@@ -28,7 +28,9 @@ describe('CreateTodoForm', () => {
     render(<CreateTodoForm />)
     await user.click(screen.getByRole('button', { name: 'Add todo' }))
     // zod v4 min(1) emits: "Too small: expected string to have >=1 characters"
-    expect(await screen.findByText(/too small|at least 1|required|invalid/i)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/too small|at least 1|required|invalid/i),
+    ).toBeInTheDocument()
     expect(mutateAsync).not.toHaveBeenCalled()
   })
 
