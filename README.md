@@ -96,6 +96,17 @@ Two contract-reuse modes coexist: the **auth** contract (`src/shared/contracts/a
 
 Read secrets via `createServerOnlyFn`, never via `process.env` at module top level (client bundle safety).
 
+## Breaking changes
+
+### Server singletons are lazy
+
+Import `getDb()` / `getAuth()`, never a bare `db` / `auth`. Both are
+`createServerOnlyFn` memoized accessors, so `process.env` is untouched at
+module-evaluation time and the server tree can be imported without a database.
+
+*Breaking change vs earlier versions of this starter, which exported `db` and
+`auth` directly.*
+
 ## Getting Started
 
 ### 1. Install

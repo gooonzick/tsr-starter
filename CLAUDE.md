@@ -22,6 +22,7 @@ Slash-command equivalents: `/new-feature`, `/new-server-fn`, `/new-route`, `/new
 ## Conventions you must respect
 - **`todos` is the reference vertical** — when unsure, mirror it.
 - Define every contract once as a zod schema in `src/shared/contracts/<domain>/` (single source of truth for types; derive types with `z.infer`).
+- **Server singletons are lazy** — import `getDb()` / `getAuth()`, never a bare `db` / `auth`.
 - Architecture boundaries are enforced by ESLint + Vite from `config/architecture-boundaries.mjs`.
 
 ## Before claiming done

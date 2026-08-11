@@ -1,30 +1,31 @@
+import { createServerOnlyFn } from '@tanstack/react-start'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
-import { createServerOnlyFn } from '@tanstack/react-start'
-import { db, schema } from '../db/index.server'
+import { getDb, schema } from '../db/index.server'
 
-// `.server.ts` => never bundled to the client.
-//
-// Secrets are read lazily inside `createServerOnlyFn` so `process.env` is never
-// accessed at module-evaluation time.
-const getAuthSecrets = createServerOnlyFn(() => ({
-  baseURL: process.env.BETTER_AUTH_URL,
-  secret: process.env.BETTER_AUTH_SECRET,
-}))
+// `.server.ts` => never bundled to the client. Built lazily so `process.env`
+// is not read at module-evaluation time.
+function createAuth() {
+  return betterAuth({
+    baseURL: process.env.BETTER_AUTH_URL,
+    secret: process.env.BETTER_AUTH_SECRET,
+    database: drizzleAdapter(getDb(), {
+      provider: 'pg',
+      schema,
+    }),
+    emailAndPassword: { enabled: true },
+    // Add social providers here as needed.
+    plugins: [
+      tanstackStartCookies(), // MUST be the last plugin in the array
+    ],
+  })
+}
 
-const { baseURL, secret } = getAuthSecrets()
+type Auth = ReturnType<typeof createAuth>
+let auth: Auth | undefined
 
-export const auth = betterAuth({
-  baseURL,
-  secret,
-  database: drizzleAdapter(db, {
-    provider: 'pg',
-    schema,
-  }),
-  emailAndPassword: { enabled: true },
-  // Add social providers here as needed.
-  plugins: [
-    tanstackStartCookies(), // MUST be the last plugin in the array
-  ],
+export const getAuth = createServerOnlyFn((): Auth => {
+  auth ??= createAuth()
+  return auth
 })
