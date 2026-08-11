@@ -19,3 +19,6 @@ volumes
 
 # superpowers working docs (plans/specs) — kept locally, not tracked
 docs/superpowers/
+
+# coverage
+coverage/

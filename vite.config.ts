@@ -84,6 +84,37 @@ const config = defineConfig({
         },
       },
     ],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      reporter: ['text', 'html', 'lcov', 'json-summary'],
+      reportsDirectory: './coverage',
+      exclude: [
+        '**/*.test.{ts,tsx}',
+        '**/*.d.ts',
+        '**/*.config.{ts,js,mjs}',
+        'vitest.setup.ts',
+        'src/routeTree.gen.ts',
+        // Drizzle table definitions are declarative schema, not logic.
+        '**/*.table.ts',
+        // Declarative transport / bootstrap adapters and pure composition
+        // shells. Domain, application, feature UI, and shared runtime modules
+        // stay IN the denominator.
+        'src/router.tsx',
+        'src/routes/**',
+        'src/pages/**',
+        'src/app/providers/**',
+        'src/server/**/api/*.functions.ts',
+        'src/features/**/api/*.queries.ts',
+        // Layout chrome that re-exports features; no unit surface of its own.
+        'src/widgets/**',
+        // Barrel files contribute 0% signal to the denominator.
+        '**/index.ts',
+      ],
+      // NOTE: no `thresholds` yet. Add them deliberately once the todos
+      // vertical is fully covered — the CRM's 82/70 would fail this repo
+      // immediately.
+    },
   },
 })
 
