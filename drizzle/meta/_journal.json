@@ -22,6 +22,13 @@
       "when": 1781702499938,
       "tag": "0002_sleepy_thanos",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1786490586371,
+      "tag": "0003_colorful_skin",
+      "breakpoints": true
     }
   ]
 }

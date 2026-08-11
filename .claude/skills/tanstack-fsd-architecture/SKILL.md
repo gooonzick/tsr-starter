@@ -93,6 +93,20 @@ Key architectural rule: **server functions MUST live under `api/`** — it is th
 only client-reachable server layer. Use-cases, repositories, and domain logic
 stay in the blocked inner layers and are never imported by client code directly.
 
+## Conventions you must respect
+
+- **Server singletons are lazy** — import `getDb()` / `getAuth()`, never a bare
+  `db` / `auth`. Module-scope instantiation reads env at import time, which
+  breaks tests and per-request env on edge runtimes.
+- **User-facing errors** — domain/use-case errors the user must see are thrown as
+  `new Error(userFacing('...'))` (`src/shared/lib/user-facing.ts`); the UI
+  renders them with `caughtErrorMessage(err, fallback)`
+  (`src/shared/lib/form-errors.ts`). Every unmarked error is masked behind the
+  fallback, so driver/constraint internals never reach the user.
+- **Layering is lint-enforced** — FSD downward-only imports and server
+  inward-direction are checked by the `architecture/*` blocks in
+  `eslint.config.js`.
+
 ## The single source of truth for types
 
 Define each contract ONCE as a zod schema in
@@ -242,7 +256,8 @@ There are **two contract-reuse modes**:
 
 ## Database (Drizzle + Postgres) specifics
 
-- One Drizzle client in `server/shared/db/index.server.ts`.
+- One Drizzle client in `server/shared/db/index.server.ts`, reached through the
+  lazy `getDb()` singleton — never a bare `db` export.
 - `schema.ts` re-exports the GENERATED `auth-schema.ts` and defines app tables
   beside it. Never edit `auth-schema.ts` by hand.
 - Schema/migration flow: `@better-auth/cli generate` → `drizzle-kit generate` →

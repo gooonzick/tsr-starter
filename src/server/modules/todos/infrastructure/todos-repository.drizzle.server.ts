@@ -1,6 +1,8 @@
 import { eq, desc, and, not, ilike, or, lt } from 'drizzle-orm'
 import type { SQL } from 'drizzle-orm'
 import type { DB } from '@/server/shared/db/index.server'
+import { isUniqueViolation } from '@/server/shared/db/is-unique-violation.server'
+import { userFacing } from '@/shared/lib/user-facing'
 import { todos } from './todos.table'
 import type {
   ListTodosPage,
@@ -77,8 +79,18 @@ export function makeTodosRepository(db: DB): TodosRepository {
     },
 
     async create(input: NewTodo): Promise<Todo> {
-      const [row] = await db.insert(todos).values(input).returning()
-      return toDomain(row)
+      try {
+        const [row] = await db.insert(todos).values(input).returning()
+        return toDomain(row)
+      } catch (err) {
+        // Map an infrastructure constraint collision to a domain error the user
+        // may see. Everything else propagates unchanged and stays masked by
+        // caughtErrorMessage in the UI.
+        if (isUniqueViolation(err, 'todos_owner_title_unique')) {
+          throw new Error(userFacing('You already have a todo with that title'))
+        }
+        throw err
+      }
     },
 
     async toggleComplete(id: string, ownerId: string): Promise<Todo | null> {

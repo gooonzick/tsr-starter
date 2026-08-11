@@ -1,4 +1,5 @@
 import { useAppForm } from '@/shared/ui/form'
+import { caughtErrorMessage } from '@/shared/lib/form-errors'
 import { createTodoInput } from '@/shared/contracts/todos'
 import { useCreateTodo } from '../api/todos.queries'
 
@@ -33,7 +34,7 @@ export function CreateTodoForm() {
 
       {createTodo.isError ? (
         <p className="text-sm text-destructive sm:col-span-full">
-          {createTodo.error.message}
+          {caughtErrorMessage(createTodo.error, 'Could not create the todo')}
         </p>
       ) : null}
     </form>
