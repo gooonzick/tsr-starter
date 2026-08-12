@@ -3,7 +3,9 @@ import { safeRedirectTarget } from './redirect'
 
 describe('safeRedirectTarget', () => {
   it('returns an app-relative path unchanged', () => {
-    expect(safeRedirectTarget('/todos?status=active')).toBe('/todos?status=active')
+    expect(safeRedirectTarget('/todos?status=active')).toBe(
+      '/todos?status=active',
+    )
   })
   it('falls back to /dashboard for undefined', () => {
     expect(safeRedirectTarget(undefined)).toBe('/dashboard')

@@ -5,7 +5,12 @@ import { makeCreateTodo } from '../application/use-cases/create-todo.use-case'
 import { makeListTodos } from '../application/use-cases/list-todos.use-case'
 import { makeToggleCompleteTodo } from '../application/use-cases/toggle-complete-todo.use-case'
 import { makeDeleteTodo } from '../application/use-cases/delete-todo.use-case'
-import { createTodoInput, toggleTodoInput, deleteTodoInput, listTodosInput } from '@/shared/contracts/todos'
+import {
+  createTodoInput,
+  toggleTodoInput,
+  deleteTodoInput,
+  listTodosInput,
+} from '@/shared/contracts/todos'
 
 // The serverFn is the delivery layer (a controller). It is THIN: enforce auth
 // (via middleware) -> validate input -> build deps from the middleware context

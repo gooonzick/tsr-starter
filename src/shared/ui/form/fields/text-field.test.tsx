@@ -8,7 +8,10 @@ function Harness() {
   const form = useAppForm({ defaultValues: { title: '' } })
   return (
     <form>
-      <form.AppField name="title" validators={{ onBlur: z.string().min(1, 'Required') }}>
+      <form.AppField
+        name="title"
+        validators={{ onBlur: z.string().min(1, 'Required') }}
+      >
         {(field) => <field.TextField label="Title" placeholder="Buy milk" />}
       </form.AppField>
     </form>

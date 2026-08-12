@@ -13,7 +13,11 @@ const PIPELINE = [
 ]
 
 const STACK = [
-  { name: 'TanStack Start', role: 'Full-stack React framework', version: '1.x' },
+  {
+    name: 'TanStack Start',
+    role: 'Full-stack React framework',
+    version: '1.x',
+  },
   { name: 'TanStack Router', role: 'Type-safe file routing', version: '1.x' },
   { name: 'TanStack Query', role: 'Server-state cache', version: '5.x' },
   { name: 'Better Auth', role: 'Sessions and providers', version: 'latest' },
@@ -141,7 +145,10 @@ export default function LandingPage() {
     <main className="page-wrap px-4 py-16 sm:py-24">
       {/* 5.1 Hero */}
       <section className="flex flex-col items-start">
-        <p className="mono-eyebrow animate-rise mb-4" style={{ animationDelay: '0ms' }}>
+        <p
+          className="mono-eyebrow animate-rise mb-4"
+          style={{ animationDelay: '0ms' }}
+        >
           // full-stack starter
         </p>
         <h1
@@ -215,7 +222,9 @@ export default function LandingPage() {
               <h3 className="display-title text-sm text-[var(--text)]">
                 {item.name}
               </h3>
-              <p className="flex-1 text-sm text-[var(--text-dim)]">{item.role}</p>
+              <p className="flex-1 text-sm text-[var(--text-dim)]">
+                {item.role}
+              </p>
               <span className="font-mono text-xs text-[var(--text-faint)]">
                 {item.version}
               </span>

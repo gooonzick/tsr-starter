@@ -16,14 +16,20 @@ function errorMessage(err: unknown): string {
   return 'Invalid value'
 }
 
-export function TextField({ label, type = 'text', placeholder }: TextFieldProps) {
+export function TextField({
+  label,
+  type = 'text',
+  placeholder,
+}: TextFieldProps) {
   const field = useFieldContext<string>()
   const { errors, isTouched, isBlurred } = field.state.meta
   const showError = (isTouched || isBlurred) && errors.length > 0
 
   return (
     <div className="grid gap-1.5">
-      <Label htmlFor={field.name} className="mono-eyebrow">{label}</Label>
+      <Label htmlFor={field.name} className="mono-eyebrow">
+        {label}
+      </Label>
       <Input
         id={field.name}
         name={field.name}

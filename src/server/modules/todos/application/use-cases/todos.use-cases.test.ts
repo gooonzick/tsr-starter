@@ -36,7 +36,8 @@ function makeFakeRepo(): TodosRepository & { _store: Todo[] } {
       if (query.status === 'completed') rows = rows.filter((t) => t.completed)
       // Case-insensitive substring search; '' => no filter.
       const term = query.search.trim().toLowerCase()
-      if (term.length > 0) rows = rows.filter((t) => t.title.toLowerCase().includes(term))
+      if (term.length > 0)
+        rows = rows.filter((t) => t.title.toLowerCase().includes(term))
       // Total order: createdAt desc, then id desc.
       rows = rows.sort((a, b) => {
         const byTime = b.createdAt.getTime() - a.createdAt.getTime()
@@ -122,7 +123,12 @@ describe('makeCreateTodo', () => {
 })
 
 describe('makeListTodos', () => {
-  const baseInput = { status: 'all' as const, search: '', cursor: null, limit: 20 }
+  const baseInput = {
+    status: 'all' as const,
+    search: '',
+    cursor: null,
+    limit: 20,
+  }
 
   it("returns only the actor's todos", async () => {
     const repo = makeFakeRepo()
@@ -164,20 +170,37 @@ describe('makeListTodos — pagination/filter/search', () => {
     await seed(repo, ['a', 'b', 'c', 'd', 'e'])
     const list = makeListTodos({ repo, actor: alice })
 
-    const page1 = await list({ status: 'all', search: '', cursor: null, limit: 2 })
+    const page1 = await list({
+      status: 'all',
+      search: '',
+      cursor: null,
+      limit: 2,
+    })
     expect(page1.items).toHaveLength(2)
     expect(page1.nextCursor).not.toBeNull()
 
-    const page2 = await list({ status: 'all', search: '', cursor: page1.nextCursor, limit: 2 })
+    const page2 = await list({
+      status: 'all',
+      search: '',
+      cursor: page1.nextCursor,
+      limit: 2,
+    })
     expect(page2.items).toHaveLength(2)
     expect(page2.nextCursor).not.toBeNull()
 
-    const page3 = await list({ status: 'all', search: '', cursor: page2.nextCursor, limit: 2 })
+    const page3 = await list({
+      status: 'all',
+      search: '',
+      cursor: page2.nextCursor,
+      limit: 2,
+    })
     expect(page3.items).toHaveLength(1)
     expect(page3.nextCursor).toBeNull()
 
     // No row repeated across pages.
-    const ids = [...page1.items, ...page2.items, ...page3.items].map((t) => t.id)
+    const ids = [...page1.items, ...page2.items, ...page3.items].map(
+      (t) => t.id,
+    )
     expect(new Set(ids).size).toBe(5)
   })
 
@@ -185,7 +208,12 @@ describe('makeListTodos — pagination/filter/search', () => {
     const repo = makeFakeRepo()
     await seed(repo, ['a', 'b'])
     const list = makeListTodos({ repo, actor: alice })
-    const page = await list({ status: 'all', search: '', cursor: null, limit: 20 })
+    const page = await list({
+      status: 'all',
+      search: '',
+      cursor: null,
+      limit: 20,
+    })
     expect(page.items).toHaveLength(2)
     expect(page.nextCursor).toBeNull()
   })
@@ -196,13 +224,28 @@ describe('makeListTodos — pagination/filter/search', () => {
     await makeToggleCompleteTodo({ repo, actor: alice })({ id: made[1].id })
     const list = makeListTodos({ repo, actor: alice })
 
-    const active = await list({ status: 'active', search: '', cursor: null, limit: 20 })
+    const active = await list({
+      status: 'active',
+      search: '',
+      cursor: null,
+      limit: 20,
+    })
     expect(active.items.map((t) => t.title)).toEqual(['keep-active'])
 
-    const completed = await list({ status: 'completed', search: '', cursor: null, limit: 20 })
+    const completed = await list({
+      status: 'completed',
+      search: '',
+      cursor: null,
+      limit: 20,
+    })
     expect(completed.items.map((t) => t.title)).toEqual(['mark-done'])
 
-    const all = await list({ status: 'all', search: '', cursor: null, limit: 20 })
+    const all = await list({
+      status: 'all',
+      search: '',
+      cursor: null,
+      limit: 20,
+    })
     expect(all.items).toHaveLength(2)
   })
 
@@ -210,7 +253,12 @@ describe('makeListTodos — pagination/filter/search', () => {
     const repo = makeFakeRepo()
     await seed(repo, ['Buy Milk', 'Walk dog'])
     const list = makeListTodos({ repo, actor: alice })
-    const result = await list({ status: 'all', search: 'milk', cursor: null, limit: 20 })
+    const result = await list({
+      status: 'all',
+      search: 'milk',
+      cursor: null,
+      limit: 20,
+    })
     expect(result.items.map((t) => t.title)).toEqual(['Buy Milk'])
   })
 
@@ -219,7 +267,12 @@ describe('makeListTodos — pagination/filter/search', () => {
     const made = await seed(repo, ['Milk active', 'Milk done', 'Other'])
     await makeToggleCompleteTodo({ repo, actor: alice })({ id: made[1].id })
     const list = makeListTodos({ repo, actor: alice })
-    const result = await list({ status: 'active', search: 'milk', cursor: null, limit: 20 })
+    const result = await list({
+      status: 'active',
+      search: 'milk',
+      cursor: null,
+      limit: 20,
+    })
     expect(result.items.map((t) => t.title)).toEqual(['Milk active'])
   })
 })
@@ -230,7 +283,9 @@ describe('makeToggleCompleteTodo', () => {
 
   beforeEach(async () => {
     repo = makeFakeRepo()
-    aliceTodo = await makeCreateTodo({ repo, actor: alice })({ title: 'Toggle me' })
+    aliceTodo = await makeCreateTodo({ repo, actor: alice })({
+      title: 'Toggle me',
+    })
   })
 
   it('flips completed from false to true', async () => {
@@ -271,7 +326,9 @@ describe('makeDeleteTodo', () => {
 
   beforeEach(async () => {
     repo = makeFakeRepo()
-    aliceTodo = await makeCreateTodo({ repo, actor: alice })({ title: 'Delete me' })
+    aliceTodo = await makeCreateTodo({ repo, actor: alice })({
+      title: 'Delete me',
+    })
   })
 
   it('returns true and removes the row when owner deletes', async () => {

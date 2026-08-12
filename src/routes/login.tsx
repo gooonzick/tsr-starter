@@ -16,5 +16,12 @@ export const Route = createFileRoute('/login')({
       throw redirect({ to: safeRedirectTarget(search.redirect) })
     }
   },
-  component: AuthPage,
+  component: LoginRouteComponent,
 })
+
+// The route owns search params and hands the target down; AuthPage/AuthForm stay
+// route-agnostic.
+function LoginRouteComponent() {
+  const search = Route.useSearch()
+  return <AuthPage redirect={search.redirect} />
+}

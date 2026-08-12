@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "todos_owner_title_unique" ON "todos" USING btree ("owner_id","title");

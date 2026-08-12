@@ -39,7 +39,12 @@ export const listTodosInput = z.object({
   status: todoStatusSchema.default('all'),
   search: z.string().trim().max(200).default(''),
   cursor: z.string().nullish(),
-  limit: z.number().int().min(1).max(MAX_TODOS_LIMIT).default(DEFAULT_TODOS_LIMIT),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_TODOS_LIMIT)
+    .default(DEFAULT_TODOS_LIMIT),
 })
 
 export const listTodosResult = z.object({

@@ -1,5 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { useInfiniteTodos, useToggleTodo, useDeleteTodo } from '../api/todos.queries'
+import {
+  useInfiniteTodos,
+  useToggleTodo,
+  useDeleteTodo,
+} from '../api/todos.queries'
 import { Button } from '@/shared/ui/button'
 import type { Todo, TodoStatus } from '@/shared/contracts/todos'
 
@@ -23,7 +27,9 @@ export function TodosList({ status, search }: TodosListProps) {
   const deleteTodo = useDeleteTodo()
   const sentinelRef = useRef<HTMLDivElement | null>(null)
   const isFetchingRef = useRef(isFetchingNextPage)
-  useEffect(() => { isFetchingRef.current = isFetchingNextPage })
+  useEffect(() => {
+    isFetchingRef.current = isFetchingNextPage
+  })
 
   useEffect(() => {
     const el = sentinelRef.current

@@ -14,7 +14,7 @@ export const serverOnlySpecifiers = [
   'node:fs',
   'node:path',
   'node:crypto',
-];
+]
 
 /**
  * Server inner-layer directories that client-reachable code must not import.
@@ -25,4 +25,4 @@ export const serverInnerLayerGlobs = [
   'src/server/**/application/**',
   'src/server/**/infrastructure/**',
   'src/server/**/domain/**',
-];
+]

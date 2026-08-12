@@ -1,26 +1,16 @@
-import { describe, expect, it } from 'vitest'
-import { {{camelCase name}}Input, {{camelCase entity}}Schema } from './{{kebabCase entity}}.schemas'
-
-describe('{{camelCase name}}Input schema', () => {
-  it('parses a valid input', () => {
-    expect({{camelCase name}}Input.parse({ name: 'example' })).toEqual({ name: 'example' })
-  })
-
-  it('rejects an empty name', () => {
-    expect(() => {{camelCase name}}Input.parse({ name: '' })).toThrow()
-  })
-})
-
-describe('{{camelCase entity}}Schema', () => {
-  it('validates a {{camelCase entity}} record', () => {
-    const now = new Date()
-    const parsed = {{camelCase entity}}Schema.parse({
-      id: '1',
-      ownerId: 'u',
-      name: 'example',
-      createdAt: now,
-    })
-    expect(parsed.id).toBe('1')
-    expect(parsed.name).toBe('example')
-  })
-})
+import { describe, expect, it } from 'vitest' import {
+{{camelCase name}}Input,
+{{camelCase entity}}Schema } from './{{kebabCase entity}}.schemas' describe('{{camelCase
+  name
+}}Input schema', () => { it('parses a valid input', () => { expect({{camelCase
+  name
+}}Input.parse({ name: 'example' })).toEqual({ name: 'example' }) }) it('rejects
+an empty name', () => { expect(() =>
+{{camelCase name}}Input.parse({ name: '' })).toThrow() }) }) describe('{{camelCase
+  entity
+}}Schema', () => { it('validates a
+{{camelCase entity}}
+record', () => { const now = new Date() const parsed =
+{{camelCase entity}}Schema.parse({ id: '1', ownerId: 'u', name: 'example',
+createdAt: now, }) expect(parsed.id).toBe('1')
+expect(parsed.name).toBe('example') }) })
