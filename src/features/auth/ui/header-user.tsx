@@ -41,8 +41,13 @@ export default function BetterAuthHeader() {
   }
 
   return (
-    <Button asChild variant="outline" size="sm">
-      <Link to="/login">Sign in</Link>
+    <Button
+      nativeButton={false}
+      render={<Link to="/login" />}
+      variant="outline"
+      size="sm"
+    >
+      Sign in
     </Button>
   )
 }

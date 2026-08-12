@@ -169,17 +169,22 @@ export default function LandingPage() {
           className="animate-rise mb-6 flex flex-wrap items-center gap-3"
           style={{ animationDelay: '240ms' }}
         >
-          <Button asChild size="lg">
-            <Link to="/login">Get started</Link>
+          <Button nativeButton={false} render={<Link to="/login" />} size="lg">
+            Get started
           </Button>
-          <Button asChild size="lg" variant="outline">
-            <a
-              href="https://github.com/your-org/tsr-boilerplate"
-              target="_blank"
-              rel="noreferrer"
-            >
-              View on GitHub
-            </a>
+          <Button
+            nativeButton={false}
+            render={
+              <a
+                href="https://github.com/your-org/tsr-boilerplate"
+                target="_blank"
+                rel="noreferrer"
+              />
+            }
+            size="lg"
+            variant="outline"
+          >
+            View on GitHub
           </Button>
         </div>
         <div className="animate-rise" style={{ animationDelay: '320ms' }}>
@@ -239,8 +244,8 @@ export default function LandingPage() {
           <p className="display-title text-2xl text-[var(--text)]">
             Clone it. Type-check it. Ship it.
           </p>
-          <Button asChild size="lg">
-            <Link to="/login">Get started</Link>
+          <Button nativeButton={false} render={<Link to="/login" />} size="lg">
+            Get started
           </Button>
         </div>
       </section>

@@ -24,6 +24,7 @@
     "gen": "plop --plopfile plopfile.mjs"
   },
   "dependencies": {
+    "@base-ui/react": "^1.6.0",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/react-form": "^1.33.0",
     "@tanstack/react-query": "latest",
@@ -40,7 +41,6 @@
     "lucide-react": "^0.577.0",
     "nitro": "npm:nitro-nightly@3.0.1-20260619-111502-ca57c6e5",
     "pg": "^8.16.3",
-    "radix-ui": "^1.5.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "tailwind-merge": "^3.0.2",
@@ -69,7 +69,7 @@
     "jsdom": "^28.1.0",
     "plop": "^4.0.5",
     "prettier": "^3.8.1",
-    "shadcn": "^4.11.0",
+    "shadcn": "^4.13.0",
     "tsx": "^4.21.0",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",

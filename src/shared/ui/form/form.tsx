@@ -9,3 +9,8 @@ export const { useAppForm, withForm } = createFormHook({
   fieldContext,
   formContext,
 })
+
+// The hooked-form instance type returned by `useAppForm()`. Named so shared
+// field components can refer to it via a type-only import instead of a
+// `typeof useAppForm` query (which would force a value import).
+export type AppFormInstance = ReturnType<typeof useAppForm>

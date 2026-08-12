@@ -1,29 +1,37 @@
+import type { ComponentProps } from 'react'
 import { useFieldContext } from '../form-context'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
+import { FieldError, fieldErrorId } from './field-error'
 
 type TextFieldProps = {
   label: string
-  type?: 'text' | 'email' | 'password'
+  type?:
+    | 'text'
+    | 'email'
+    | 'password'
+    | 'date'
+    | 'datetime-local'
+    | 'number'
+    | 'tel'
   placeholder?: string
-}
-
-function errorMessage(err: unknown): string {
-  if (typeof err === 'string') return err
-  if (err && typeof err === 'object' && 'message' in err) {
-    return String((err as Record<string, unknown>)['message'])
-  }
-  return 'Invalid value'
-}
+} & Pick<ComponentProps<'input'>, 'autoComplete' | 'inputMode' | 'spellCheck'>
 
 export function TextField({
   label,
   type = 'text',
   placeholder,
+  autoComplete,
+  inputMode,
+  spellCheck,
 }: TextFieldProps) {
   const field = useFieldContext<string>()
   const { errors, isTouched, isBlurred } = field.state.meta
-  const showError = (isTouched || isBlurred) && errors.length > 0
+  // Show inline errors once the field has been interacted with OR the user has
+  // attempted to submit — otherwise an untouched-but-invalid first submit shows
+  // no per-field pointer (TanStack Form does not auto-touch fields on submit).
+  const submitted = field.form.state.submissionAttempts > 0
+  const showError = errors.length > 0 && (isTouched || isBlurred || submitted)
 
   return (
     <div className="grid gap-1.5">
@@ -35,14 +43,16 @@ export function TextField({
         name={field.name}
         type={type}
         placeholder={placeholder}
+        autoComplete={autoComplete}
+        inputMode={inputMode}
+        spellCheck={spellCheck}
         value={field.state.value}
         onChange={(e) => field.handleChange(e.target.value)}
         onBlur={field.handleBlur}
         aria-invalid={showError || undefined}
+        aria-describedby={showError ? fieldErrorId(field.name) : undefined}
       />
-      {showError ? (
-        <p className="text-sm text-destructive">{errorMessage(errors[0])}</p>
-      ) : null}
+      <FieldError name={field.name} errors={errors} show={showError} />
     </div>
   )
 }

@@ -40,8 +40,8 @@ export default function DashboardPage({ user }: { user: { name: string } }) {
           below.
         </p>
         <div className="mt-6">
-          <Button asChild>
-            <Link to="/todos">Open todos</Link>
+          <Button nativeButton={false} render={<Link to="/todos" />}>
+            Open todos
           </Button>
         </div>
       </section>
